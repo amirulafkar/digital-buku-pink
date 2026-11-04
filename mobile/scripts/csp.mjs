@@ -30,6 +30,12 @@ if (found.length !== 1) fail(`expected exactly one connect-src, found ${found.le
 if (found[0].trim() !== expected) fail(`connect-src is "${found[0].trim()}", expected "${expected}"`);
 if (/\*|wss?:|127\.0\.0\.1|localhost|http:/.test(found[0])) fail('connect-src has a wildcard, a ws or wss origin, plain http or a local origin');
 
+// No source maps may ship with the demo build (they would publish the original source).
+const maps = readdirSync(dir, { recursive: true }).filter(p => String(p).endsWith('.map'));
+if (maps.length) fail(`source map files in the build: ${maps.join(', ')}`);
+const withRef = readdirSync(dir).filter(f => f.endsWith('.js') && /sourceMappingURL/.test(readFileSync(join(dir, f), 'utf8')));
+if (withRef.length) fail(`sourceMappingURL reference in: ${withRef.join(', ')}`);
+
 const js = readdirSync(dir).filter(f => f.endsWith('.js')).some(f => readFileSync(join(dir, f), 'utf8').includes(api));
 if (!js) fail('the built bundle does not contain the API origin (fileReplacements not applied?)');
 console.log(`OK: ${found[0].trim()}`);

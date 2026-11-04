@@ -1,3 +1,5 @@
+> SUPERSEDED in part (2026-11-04): the hosting targets named in this brief (Cloudflare Pages, Render, Neon) were replaced by Vercel (static sites and the API container) and Supabase Postgres; the WebSocket and `access_token` query details were replaced by long polling (Authorization header). The acceptance ideas (CORS, forwarded headers, CSP, roles, smoke checks) still stand; the current steps are in docs/deploy-demo.md and the end of docs/work/results-S7.md.
+
 # Brief S7: free-tier demo deployment (no new feature)
 Sources: 04a NFR-01, 02, 03, 05, 09, 10, 11; status.md (pre-pilot notes 2026-10-14); brief-S5; results-S5; api/Api/Program.cs; db/init/01-roles.sh; db/seed/seed.sh; S1_Init migration (audit_log grants and trigger). Fictional data only. "Prototype, not MOH-approved" stays on every screen.
 ## Requirements

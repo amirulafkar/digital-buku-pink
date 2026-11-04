@@ -1,2 +1,2 @@
-// Cloudflare Pages build only (npm run build:pages). Edit to the real API origin before building: https://host, no path, no trailing slash. Not a secret.
-export const environment = { apiBase: 'https://dbp-api.onrender.com' };
+// Static-site build only (npm run build:pages, run by Vercel). Edit to the real API origin before building: https://<project>.vercel.app, no path, no trailing slash. Not a secret.
+export const environment = { apiBase: 'https://dbp-api.vercel.app' };

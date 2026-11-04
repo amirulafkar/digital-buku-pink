@@ -1,5 +1,5 @@
 # Results S7: free-tier demo deployment (no feature)
-Progress notes (survive a stall). Nothing committed. NOTE: statements below about the hub token in the query string and about WebSockets are superseded by the long polling follow-up at the end of this file.
+Progress notes (survive a stall). Nothing committed. NOTE: (a) statements below about the hub token in the query string and about WebSockets are superseded by the long polling follow-up; (b) statements about Cloudflare Pages, Render and Neon as deployment targets (including D1 to D12 wording, `db/neon`, `_headers`, `_redirects`) are superseded by the Vercel and Supabase retarget section at the end of this file and by docs/deploy-demo.md.
 
 - Step 1 done (2026-10-18): API side in api/Api/Program.cs (exact-origin CORS from Cors:AllowedOrigins, forwarded headers gated by Hosting:TrustForwardedHeaders, ForwardLimit 1), appsettings.json placeholder `Cors:AllowedOrigins: []`, tests in api/Tests/S7Tests.cs: 22 S7 tests pass.
 - Step 2 done (2026-10-18): web+mobile apiBase via environment.ts / environment.pages.ts, api-base.ts interceptor (first in chain) + hub URL, angular.json configuration `pages` (outputPath dist/pages), scripts/csp.mjs, public/_redirects and _headers; unit tests web 26 (was 22), mobile 27 (was 23); build:pages OK both apps, csp check OK; tamper check exits 1.
@@ -97,3 +97,43 @@ Notes and decisions
 - S5_A6 extended: a token in the query of hub GET, DELETE and POST is refused with 401.
 - CSP: `connect-src 'self' https://<api>` only; csp.mjs rejects ws and wss origins; tamper check exits 1 (wss added, wildcard added) in web and mobile; `check:pages` passes in both.
 - Counts this round: API 96 passed (95 plus the REST DELETE test), web and mobile unit below.
+
+## Vercel and Supabase retarget (2026-11-04)
+Deployment only. Replaces the Cloudflare Pages, Render and Neon plan; Render is kept as Appendix A of docs/deploy-demo.md. Nothing deployed, no account or provider API touched, no secret in the repo.
+
+Changes
+- Static sites: `web/vercel.json` and `mobile/vercel.json` (install command, `npm run build:pages`, output `dist/pages/browser`, SPA rewrite, HSTS, nosniff, no-referrer, X-Frame-Options DENY, frame-ancestors-only CSP header). `_headers` and `_redirects` removed (one source of truth). `environment.pages.ts` placeholder is now `https://dbp-api.vercel.app`; `csp.mjs` and `check:pages` unchanged and passing with it.
+- API: Kestrel binds to the `PORT` env var when it is a valid port (`HostingConfig.PortFrom`); Dockerfile sets `PORT=8080`, still non-root, `Hosting__TrustForwardedHeaders` still opt-in (docs say set it only after smoke D11 on Vercel). New `Hub__LongPollSeconds` (default 20, range 2 to 120; ASP.NET default is 90) sets `LongPolling.PollTimeout`.
+- Database: `db/neon` replaced by `db/supabase/01-roles.sql` (roles, schema rights, default-privilege revokes for anon and authenticated) and `02-harden.sql` (revoke all from anon, authenticated, service_role; RLS on every table; one allow policy for dbp_app only).
+- Deviation from the request: RLS "with no policies" would hide every row from dbp_app and break the API (non-owner role), so dbp_app gets one `FOR ALL` policy per table (grants still decide; audit_log stays insert and select only) and anon, authenticated get none. `__EFMigrationsHistory` has RLS and no policy.
+- `docs/deploy-demo.md` rewritten for Vercel and Supabase (steps in order, smoke D1 to D14 including spoofed X-Forwarded-For, Vercel runtime logs search, plan and max duration check, Data API check), Appendix A Render, Appendix B superseded targets. README pointer and known limitations updated. S7 test origins renamed to vercel.app.
+
+Proofs run here
+- Docker: image rebuilt from the unchanged-structure Dockerfile. PORT default 8080 gave /health 200 and uid 1654 (non-root); `PORT=8081` answered on 8081 and the 8080 port was closed; `PORT=80` also answered as the non-root user. Containers and image removed.
+- SQL on a scratch postgres:16 (removed), with simulated `anon`, `authenticated`, `service_role` roles, a hostile default-privilege setup and a PUBLIC schema grant: 01 ran twice (idempotent), weak passwords refused, dbp_owner default ACL rows 0; migration and seed as dbp_owner; BEFORE 02 anon could read `patient` (5 rows, so the simulation was real); AFTER 02 anon, authenticated and service_role were denied on all 12 tables (select, insert, sequence use, function execute), 0 table grants remain; dbp_app could select and insert (RLS policy works) and was refused UPDATE, DELETE, TRUNCATE on audit_log, TRUNCATE patient, DROP TRIGGER, CREATE TABLE, disable RLS; owner UPDATE on audit_log blocked by the trigger; 02 run twice.
+- The real API (Production mode, dbp_app connection to that hardened scratch DB) passed a 19-step smoke: staff and mother login, activation, QR check-in and replay, 6 parallel walk-ins with unique numbers (row locks under RLS), assign, urgent, called, audit read and refusal, clinic isolation, hub negotiate.
+- API tests: 22 new in api/Tests/S7HostingTests.cs (PORT parsing, poll setting defaults and rejection, and a 2 s hold where an idle client sees at least 3 polls in 7.5 s, stays connected and still gets the next event).
+
+Counts (fresh DB before each DB suite)
+| Suite | Result | Before |
+| --- | --- | --- |
+| API | 118 passed, 0 failed | 96 |
+| Web unit | 26 | 26 |
+| Web e2e | 62 passed | 62 |
+| Mobile unit | 27 | 27 |
+| Mobile build:prod, check:prod | OK, 40 files | OK |
+| Mobile e2e | 81 passed | 81 |
+| build:pages and check:pages (web, mobile) | OK, `connect-src 'self' https://dbp-api.vercel.app`; the earlier tamper test still applies (script unchanged) | OK |
+The e2e runs used the new 20 s long-poll default on the dev API: reconnect, banners, coalescing and offline tests all passed.
+
+Not verified (cannot be from here): that Vercel Hobby runs the container, its max function duration, how Vercel forwards the client IP, Supabase free limits, pooler user format, IPv6, SSL certificate behaviour with Npgsql, Supavisor session versus transaction mode with Npgsql, platform restrictions on the revokes in 01 (it prints NOTICEs), and scale-out behaviour of the hub.
+Decisions needed: accept RLS-with-dbp_app-policy instead of no policies; accept the 60 s worst-case staleness when a push misses on scale-out; Render fallback if smoke D4, D12 or D13 fail.
+
+### Vercel/Supabase fix round 1 (2026-11-04)
+- TLS: every database example now uses verify-full (psql `PGSSLMODE=verify-full PGSSLROOTCERT=...`, Npgsql `SSL Mode=VerifyFull;Root Certificate=...`). The Supabase CA certificate (public) goes in `api/certs/supabase-ca.crt`; the Dockerfile copies `api/certs/` to `/app/certs/` (checked in a local build) and the API string points at `/app/certs/supabase-ca.crt`. A unit test proves the string parses to VerifyFull with that root certificate; a real handshake with Supabase is NOT tested. `require` is documented as the known weaker fallback.
+- 01-roles.sql also clears default privileges for `postgres` and `supabase_admin` (and `dbp_owner`); guide step runs `\ddp`. Re-proved on a new scratch Postgres with simulated defaults for postgres and supabase_admin: `\ddp` had 3 default-ACL rows for postgres before, 0 after 01 and still 0 after migration; a table created by postgres or by supabase_admin after 01 is unreadable by anon; after 02 anon, authenticated and service_role were denied on all 12 tables; dbp_app refused UPDATE, DELETE, TRUNCATE on audit_log; the real API passed the 19-step smoke on that database.
+- Rate limit: guide now sets `Hosting__TrustForwardedHeaders=true` first, runs D11, and falls back to false (shared sign-in bucket, documented) if the spoofed address is stored. Vercel's behaviour stays UNVERIFIED.
+- Source maps: none shipped (0 `.map` files, no `sourceMappingURL`); the `pages` configuration now sets `sourceMap: false` and `check:pages` fails on any `.map` file or reference (tampering test exits 1).
+- Restore drill (section 6) is now executable: pg_dump of schema `public`, scratch Postgres, roles script, pg_restore (one harmless "schema public already exists" error, exit 1), counts, the API against the copy as dbp_app, login and queue read. Tested with docker equivalents: counts matched (7, 7, 28), login worked, queue read 200. Containers removed.
+- Docs: Vercel limits worded as "to verify on the live Vercel page"; README overclaim reworded; drill password literal removed; real team and project names removed; D7 uses `WHERE false` inside BEGIN/ROLLBACK; fixed the step reference; supersession notes on brief-S7.md and results-S7.md; stale Render and Cloudflare comments in Program.cs fixed; demo-script has a "running against the deployed demo" note.
+- Counts: API 119 passed, web unit 26, mobile unit 27, `build:pages` and `check:pages` OK in both apps. e2e not run (the lead runs them).

@@ -15,6 +15,8 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Http.Connections;
 
 var builder = WebApplication.CreateBuilder(args);
+// Hosts that route traffic to a PORT environment variable (Vercel containers, many PaaS) get Kestrel bound to it explicitly. Unset: nothing changes.
+if (HostingConfig.PortFrom(Environment.GetEnvironmentVariable("PORT")) is { } port) builder.WebHost.ConfigureKestrel(k => k.ListenAnyIP(port));
 builder.Host.UseSerilog((ctx, lc) => lc.ReadFrom.Configuration(ctx.Configuration).WriteTo.Console());
 
 builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection("Auth"));
@@ -40,8 +42,10 @@ builder.Services.AddCors(o =>
             .WithHeaders("Authorization", "Content-Type", "X-SignalR-User-Agent") // the SignalR JS client adds the last one on negotiate
             .SetPreflightMaxAge(TimeSpan.FromMinutes(10)));
 });
-// S7: behind a platform proxy (Render) the client address is the last X-Forwarded-For entry. Off unless Hosting:TrustForwardedHeaders=true, which the human sets as a Render env var (never baked into the image: with KnownProxies cleared, any direct peer could spoof X-Forwarded-For).
+// S7: behind a platform proxy (Vercel, Render) the client address is the last X-Forwarded-For entry. Off unless Hosting:TrustForwardedHeaders=true, which the human sets as a host env var (never baked into the image: with KnownProxies cleared, any direct peer could spoof X-Forwarded-For).
 var trustForwarded = builder.Configuration.GetValue<bool>("Hosting:TrustForwardedHeaders");
+// Long polling: how long the server holds an idle poll before answering empty (the client then polls again). Short on purpose so a held request ends before a serverless function time limit.
+var pollTimeout = HostingConfig.PollTimeoutFrom(builder.Configuration);
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {
     o.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
@@ -144,9 +148,9 @@ app.UseAuthorization();
 app.UseRateLimiter(); // after auth so per-user policies can read the token
 app.MapGet("/health", () => Results.Ok());
 // S5: live refresh signal, server to client only. CloseOnAuthenticationExpiration ends the connection when the 15 min access token expires; the client reconnects with a fresh one.
-app.MapHub<QueueHub>(QueueGroups.Path, o => { o.CloseOnAuthenticationExpiration = true; o.Transports = HttpTransportType.LongPolling; }).RequireAuthorization("Live");
+app.MapHub<QueueHub>(QueueGroups.Path, o => { o.CloseOnAuthenticationExpiration = true; o.Transports = HttpTransportType.LongPolling; o.LongPolling.PollTimeout = pollTimeout; }).RequireAuthorization("Live");
 
-var auth = app.MapGroup("/api/v1/auth").RequireRateLimiting("auth"); // HSTS: set at the host (Cloudflare Pages _headers); CORS is exact-origin config
+var auth = app.MapGroup("/api/v1/auth").RequireRateLimiting("auth"); // HSTS is set by the static hosts (vercel.json); CORS is exact-origin config
 auth.MapPost("/login", async (LoginRequest r, AuthService s, HttpContext c) =>
 {
     var res = await s.LoginAsync(r.Identifier, r.Password, r.DeviceName, c.Connection.RemoteIpAddress);
@@ -210,6 +214,25 @@ api.MapGet("/queue/me", async (ClaimsPrincipal u, QueueService q) => Results.Ok(
 static Guid ClinicOf(ClaimsPrincipal u) => Guid.Parse(u.FindFirstValue("clinic_id")!);
 
 app.Run();
+
+/// <summary>Small, testable readers for host settings.</summary>
+public static class HostingConfig
+{
+    public const int DefaultPollSeconds = 20, MinPollSeconds = 2, MaxPollSeconds = 120;
+
+    /// <summary>PORT env var: a valid TCP port, or null (unset, empty or invalid: keep the default binding).</summary>
+    public static int? PortFrom(string? raw) => int.TryParse(raw?.Trim(), out var n) && n is > 0 and <= 65535 ? n : null;
+
+    /// <summary>Hub:LongPollSeconds, default 20 (ASP.NET default is 90). Outside 2 to 120 stops the API at start.</summary>
+    public static TimeSpan PollTimeoutFrom(IConfiguration c)
+    {
+        var raw = c["Hub:LongPollSeconds"];
+        if (string.IsNullOrWhiteSpace(raw)) return TimeSpan.FromSeconds(DefaultPollSeconds);
+        if (!int.TryParse(raw, out var s) || s < MinPollSeconds || s > MaxPollSeconds)
+            throw new InvalidOperationException($"Hub:LongPollSeconds must be a whole number from {MinPollSeconds} to {MaxPollSeconds}.");
+        return TimeSpan.FromSeconds(s);
+    }
+}
 
 /// <summary>Reads Cors:AllowedOrigins as a comma separated string or an array. Exact origins only: a wildcard, a path or a non-https value stops the API at start (plain http is accepted only in Development).</summary>
 public static class Cors

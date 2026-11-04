@@ -4,6 +4,9 @@ Digital Buku Pink is a prototype for demonstration. It is not MOH-approved. Ever
 
 Dry-run on 2026-10-17 against the dev servers on a freshly reset database. Each step below worked as written, except the gaps listed in "Known demo gaps" at the end.
 
+## Running against the deployed demo (Vercel and Supabase)
+The commands below use the local dev servers. For the deployed demo: replace `http://127.0.0.1:5080` with the API project's URL, open the two static sites' production URLs instead of the dev servers, and skip the local start-up steps. The staff password is whatever you chose as `Seed__StaffPassword` when you seeded Supabase; keep it in your shell environment (the snippets read `$SEED_STAFF_PASSWORD`, so `export SEED_STAFF_PASSWORD='<that password>'` first) and never write it into a document. Activation codes from the seed expire after 7 days: issue fresh ones from the Codes screen. Wake the API first (open `<api>/health`), see `docs/deploy-demo.md` section 4.
+
 ## Before you start
 1. Postgres up: `docker compose -f db/docker-compose.yml up -d`.
 2. Fresh data: `CONFIRM_RESET=yes bash db/seed/reset.sh` (prints four activation codes once; you will issue new ones in step 1, so ignore them).

@@ -16,8 +16,8 @@ namespace Tests;
 public class S7Tests(DbFixture fx)
 {
     const string Pw = "Correct-horse-1";
-    const string StaffOrigin = "https://dbp-staff.pages.dev";
-    const string MotherOrigin = "https://dbp-mother.pages.dev";
+    const string StaffOrigin = "https://dbp-staff.vercel.app";
+    const string MotherOrigin = "https://dbp-mother.vercel.app";
 
     // UseSetting reaches the host configuration that Program.cs reads at start; lazily read options use the in-memory layer.
     WebApplicationFactory<Program> With(Dictionary<string, string?>? early = null, Dictionary<string, string?>? late = null) =>
@@ -61,10 +61,10 @@ public class S7Tests(DbFixture fx)
 
     [Theory]
     [InlineData("https://evil.example")]
-    [InlineData("https://abc123.dbp-staff.pages.dev")] // a preview deployment
-    [InlineData("https://dbp-staff.pages.dev.evil.example")]
-    [InlineData("http://dbp-staff.pages.dev")] // wrong scheme
-    [InlineData("https://dbp-staff.pages.dev:8443")] // wrong port
+    [InlineData("https://abc123.dbp-staff.vercel.app")] // a preview deployment
+    [InlineData("https://dbp-staff.vercel.app.evil.example")]
+    [InlineData("http://dbp-staff.vercel.app")] // wrong scheme
+    [InlineData("https://dbp-staff.vercel.app:8443")] // wrong port
     [InlineData("null")]
     public async Task S7A1_Unlisted_or_preview_origin_gets_no_allow_origin_on_the_response_or_the_preflight(string origin)
     {
@@ -162,11 +162,11 @@ public class S7Tests(DbFixture fx)
 
     [Theory]
     [InlineData("*")]
-    [InlineData("https://*.pages.dev")]
-    [InlineData("https://dbp-staff.pages.dev/")]
-    [InlineData("https://dbp-staff.pages.dev/app")]
-    [InlineData("ftp://dbp-staff.pages.dev")]
-    [InlineData("dbp-staff.pages.dev")]
+    [InlineData("https://*.vercel.app")]
+    [InlineData("https://dbp-staff.vercel.app/")]
+    [InlineData("https://dbp-staff.vercel.app/app")]
+    [InlineData("ftp://dbp-staff.vercel.app")]
+    [InlineData("dbp-staff.vercel.app")]
     public void S7A1_A_wildcard_path_or_odd_origin_in_config_stops_the_API_at_start(string bad)
     {
         var cfg = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Cors:AllowedOrigins"] = $"{StaffOrigin},{bad}" }).Build();
@@ -189,7 +189,7 @@ public class S7Tests(DbFixture fx)
             b.UseEnvironment(env);
             b.UseSetting("Cors:AllowedOrigins", origin);
         });
-        using (var prod = Env("Production", "http://dbp-staff.pages.dev")) Assert.ThrowsAny<Exception>(() => prod.CreateClient());
+        using (var prod = Env("Production", "http://dbp-staff.vercel.app")) Assert.ThrowsAny<Exception>(() => prod.CreateClient());
         using (var prodOk = Env("Production", StaffOrigin)) Assert.Equal(HttpStatusCode.OK, (await prodOk.CreateClient().GetAsync("/health")).StatusCode);
         using (var dev = Env("Development", "http://localhost:4200")) Assert.Equal(HttpStatusCode.OK, (await dev.CreateClient().GetAsync("/health")).StatusCode);
     }
