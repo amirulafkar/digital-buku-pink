@@ -9,6 +9,9 @@ Monthly hosting cost cap: FREE tiers only, $0 (human decision in chat 2026-10-18
 ## Tripwires (update every Sunday)
 | Date | Hours logged | Commits | Open tripwires | Notes |
 | --- | --- | --- | --- | --- |
+| Sun 18 Oct | not recorded | 8 (week 12-18 Oct; S5, S6, S7 brief, gitattributes) | 4 cannot be evaluated (hours target unset); 7 not yet due (cap set to free 18 Oct) | Reconstructed by lead on 2026-11-04 from git log and status.md. Build slices S1 to S7 done. |
+| Sun 25 Oct | not recorded | 0 | 4 RED (zero commits); 1 unknown (no observation visits recorded as booked, due this date) | Reconstructed 2026-11-04. Rule: a week with zero commits is red. |
+| Sun 1 Nov | not recorded | 0 | 4 RED (second week with zero commits); 1 unknown (no clinics observed or nurses interviewed recorded); 5 not evaluable (no observations); 6 no named approval path recorded (G0 waived) | Reconstructed 2026-11-04. Handoff rule: one red means stop that phase and rerun the matching check; the 1 Nov review for tripwire 4 was not done. Human to confirm or correct the unknowns. |
 
 ## Decisions and model overrides
 (Any use of a model above the default must be written here with a reason.)
