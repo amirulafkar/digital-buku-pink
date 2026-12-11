@@ -1,6 +1,5 @@
-import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { Component, Injector, OnDestroy, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Auth } from './core/auth';
 import { Events } from './core/events';
@@ -9,7 +8,6 @@ import { Connectivity } from './core/poll';
 import { ThemeService } from './core/theme';
 import { MohNotice } from './shared/notice';
 import { OfflineBanner } from './shared/states';
-import { WalkInDialog } from './shared/walkin-dialog';
 
 @Component({
   selector: 'app-root',
@@ -22,7 +20,7 @@ export class App implements OnDestroy {
   auth = inject(Auth);
   theme = inject(ThemeService);
   conn = inject(Connectivity);
-  private dialog = inject(MatDialog);
+  private injector = inject(Injector);
   private events = inject(Events);
   private router = inject(Router);
 
@@ -55,8 +53,10 @@ export class App implements OnDestroy {
     void this.router.navigate(['/patients']);
   }
 
-  walkIn(): void {
-    this.dialog.open<WalkInDialog, unknown, string>(WalkInDialog, { autoFocus: 'first-tabbable' }).afterClosed().subscribe(no => {
+  // The walk-in dialog (and the Material form fields it uses) loads on first use, to keep the first page small.
+  async walkIn(): Promise<void> {
+    const [{ MatDialog }, { WalkInDialog }] = await Promise.all([import('@angular/material/dialog'), import('./shared/walkin-dialog')]);
+    this.injector.get(MatDialog).open<InstanceType<typeof WalkInDialog>, unknown, string>(WalkInDialog, { autoFocus: 'first-tabbable' }).afterClosed().subscribe(no => {
       if (!no) return;
       this.events.bump();
       this.toast.set(this.i.t('walkin.done', { no }));
