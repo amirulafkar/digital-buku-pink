@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import type { Book, ChildRecord, Milestone } from './records';
 
 export interface Me { displayName: string; clinicName: string; language: string }
 export interface NextAppointment { scheduledAt: string | null; type?: string | null; clinicName?: string | null }
@@ -16,6 +17,10 @@ export class Api {
   queueMe = () => firstValueFrom(this.http.get<MyQueue>('/api/v1/queue/me'));
   checkIn = (token: string, idempotencyKey: string) =>
     firstValueFrom(this.http.post<CheckInResult>('/api/v1/checkins', { token, idempotencyKey }));
+  // R1 (human request 2026-12-11): the mother reads her book and records her child's milestones. Clinic and mother come from the token.
+  book = () => firstValueFrom(this.http.get<Book>('/api/v1/book'));
+  child = (id: string) => firstValueFrom(this.http.get<ChildRecord>(`/api/v1/children/${id}`));
+  recordMilestone = (childId: string, body: Milestone) => firstValueFrom(this.http.post<Milestone>(`/api/v1/children/${childId}/milestones`, body));
 }
 
 export function checkInError(e: unknown): CheckInError {

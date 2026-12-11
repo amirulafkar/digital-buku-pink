@@ -307,8 +307,13 @@ public class S1Tests(DbFixture fx)
         await using (var rd = await cmd.ExecuteReaderAsync())
             while (await rd.ReadAsync()) cols.Add(rd.GetString(0));
         Assert.NotEmpty(cols);
-        var banned = new Regex("\\.ic(_|$)|nric|identity|address|diagnos|clinical|blood|weight|allerg|medic|symptom", RegexOptions.IgnoreCase);
-        Assert.DoesNotContain(cols, x => banned.IsMatch(x));
+        // Identity and address columns are banned everywhere. Clinical terms are banned outside the R1 record tables,
+        // which the human asked for on 2026-12-11 (MOH mother and child records; synthetic values only).
+        var identity = new Regex("\\.ic(_|$)|nric|identity|address", RegexOptions.IgnoreCase);
+        var clinical = new Regex("diagnos|clinical|blood|weight|allerg|medic|symptom", RegexOptions.IgnoreCase);
+        string[] r1Tables = ["pregnancy", "antenatal_visit", "colour_code_change", "child", "child_measurement", "child_immunisation", "child_milestone"];
+        Assert.DoesNotContain(cols, x => identity.IsMatch(x));
+        Assert.DoesNotContain(cols, x => clinical.IsMatch(x) && !r1Tables.Contains(x.Split('.')[0]));
 
         // No NRIC-pattern values in seeded data.
         var nric = new Regex(@"\d{6}-?\d{2}-?\d{4}");

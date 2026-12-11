@@ -133,7 +133,11 @@ public class S7Tests(DbFixture fx)
         var id = "00000000-0000-0000-0000-000000000000";
         string[] paths = ["/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout", "/api/v1/auth/activate", "/api/v1/staff/queue", $"/api/v1/staff/queue/{id}", "/api/v1/staff/audit",
             "/api/v1/staff/qr-tokens", "/api/v1/staff/checkins", "/api/v1/staff/patients/search", $"/api/v1/staff/patients/{id}", "/api/v1/staff/activation-codes", "/api/v1/staff/nurses",
-            "/api/v1/staff/rooms", "/api/v1/checkins", "/api/v1/me", "/api/v1/appointments/next", "/api/v1/queue/me", "/health"];
+            "/api/v1/staff/rooms", "/api/v1/checkins", "/api/v1/me", "/api/v1/appointments/next", "/api/v1/queue/me", "/health",
+            $"/api/v1/staff/patients/{id}/book", $"/api/v1/staff/patients/{id}/pregnancies", $"/api/v1/staff/pregnancies/{id}", $"/api/v1/staff/pregnancies/{id}/visits",
+            $"/api/v1/staff/visits/{id}", $"/api/v1/staff/pregnancies/{id}/colour", $"/api/v1/staff/patients/{id}/children", $"/api/v1/staff/children/{id}",
+            $"/api/v1/staff/children/{id}/measurements", $"/api/v1/staff/children/{id}/immunisations", $"/api/v1/staff/immunisations/{id}",
+            "/api/v1/book", $"/api/v1/children/{id}", $"/api/v1/children/{id}/milestones"];
         foreach (var path in paths)
         {
             var noToken = await anon.DeleteAsync(path);

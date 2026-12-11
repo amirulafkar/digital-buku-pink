@@ -28,6 +28,7 @@ builder.Services.AddScoped<AppointmentRepository>();
 builder.Services.AddScoped<RoomRepository>();
 builder.Services.AddScoped<QueueRepository>();
 builder.Services.AddScoped<QueueService>();
+builder.Services.AddScoped<RecordService>();
 builder.Services.AddScoped<StaffService>();
 builder.Services.AddScoped<PatientService>();
 // S7 (deployment, no feature): exact-origin CORS from config. Empty list (dev, tests) means no CORS headers at all.
@@ -204,12 +205,43 @@ staff.MapPatch("/queue/{id:guid}", async (Guid id, PatchRequest r, ClaimsPrincip
 staff.MapGet("/audit", async (DateTimeOffset? from, DateTimeOffset? to, int? limit, ClaimsPrincipal u, QueueService q) =>
     Results.Ok(await q.AuditAsync(ClinicOf(u), from, to, limit ?? 50))).RequireAuthorization("ClinicAdmin");
 
+// R1: mother book and child record (human request 2026-12-11). Nurses write, clinic admins read. Clinic and user from the token only.
+staff.MapGet("/patients/{id:guid}/book", async (Guid id, ClaimsPrincipal u, RecordService s) =>
+    await s.StaffBookAsync(ClinicOf(u), id) is { } b ? Results.Ok(b) : Results.NotFound());
+staff.MapPost("/patients/{id:guid}/pregnancies", async (Guid id, PregnancyRequest r, ClaimsPrincipal u, RecordService s, HttpContext c) =>
+    Send(await s.CreatePregnancyAsync(ClinicOf(u), UserOf(u), id, r, IpOf(c)))).RequireAuthorization("Nurse");
+staff.MapGet("/pregnancies/{id:guid}", async (Guid id, ClaimsPrincipal u, RecordService s) => Send(await s.GetPregnancyAsync(ClinicOf(u), id)));
+staff.MapPatch("/pregnancies/{id:guid}", async (Guid id, PregnancyRequest r, ClaimsPrincipal u, RecordService s, HttpContext c) =>
+    Send(await s.UpdatePregnancyAsync(ClinicOf(u), UserOf(u), id, r, IpOf(c)))).RequireAuthorization("Nurse");
+staff.MapPost("/pregnancies/{id:guid}/visits", async (Guid id, VisitRequest r, ClaimsPrincipal u, RecordService s, HttpContext c) =>
+    Send(await s.AddVisitAsync(ClinicOf(u), UserOf(u), id, r, IpOf(c)))).RequireAuthorization("Nurse");
+staff.MapPatch("/visits/{id:guid}", async (Guid id, VisitRequest r, ClaimsPrincipal u, RecordService s, HttpContext c) =>
+    Send(await s.UpdateVisitAsync(ClinicOf(u), UserOf(u), id, r, IpOf(c)))).RequireAuthorization("Nurse");
+staff.MapPost("/pregnancies/{id:guid}/colour", async (Guid id, ColourRequest r, ClaimsPrincipal u, RecordService s, HttpContext c) =>
+    Send(await s.SetColourAsync(ClinicOf(u), UserOf(u), id, r, IpOf(c)))).RequireAuthorization("Nurse");
+staff.MapPost("/patients/{id:guid}/children", async (Guid id, ChildRequest r, ClaimsPrincipal u, RecordService s, HttpContext c) =>
+    Send(await s.CreateChildAsync(ClinicOf(u), UserOf(u), id, r, IpOf(c)))).RequireAuthorization("Nurse");
+staff.MapGet("/children/{id:guid}", async (Guid id, ClaimsPrincipal u, RecordService s) => Send(await s.GetChildAsync(ClinicOf(u), id)));
+staff.MapPatch("/children/{id:guid}", async (Guid id, ChildRequest r, ClaimsPrincipal u, RecordService s, HttpContext c) =>
+    Send(await s.UpdateChildAsync(ClinicOf(u), UserOf(u), id, r, IpOf(c)))).RequireAuthorization("Nurse");
+staff.MapPost("/children/{id:guid}/measurements", async (Guid id, MeasurementRequest r, ClaimsPrincipal u, RecordService s, HttpContext c) =>
+    Send(await s.AddMeasurementAsync(ClinicOf(u), UserOf(u), id, r, IpOf(c)))).RequireAuthorization("Nurse");
+staff.MapPost("/children/{id:guid}/immunisations", async (Guid id, ImmunisationRequest r, ClaimsPrincipal u, RecordService s, HttpContext c) =>
+    Send(await s.AddImmunisationAsync(ClinicOf(u), UserOf(u), id, r, IpOf(c)))).RequireAuthorization("Nurse");
+staff.MapPatch("/immunisations/{id:guid}", async (Guid id, ImmunisationRequest r, ClaimsPrincipal u, RecordService s, HttpContext c) =>
+    Send(await s.UpdateImmunisationAsync(ClinicOf(u), UserOf(u), id, r, IpOf(c)))).RequireAuthorization("Nurse");
+
 var api = app.MapGroup("/api/v1").RequireAuthorization("Patient");
 api.MapPost("/checkins", async (CheckInRequest r, ClaimsPrincipal u, QueueService q, HttpContext c) =>
     Send(await q.PatientCheckInAsync(ClinicOf(u), UserOf(u), r.Token, r.IdempotencyKey, IpOf(c)))).RequireRateLimiting("checkin");
 api.MapGet("/me", async (ClaimsPrincipal u, PatientService s) => await s.MeAsync(ClinicOf(u), UserOf(u)) is { } me ? Results.Ok(me) : Results.NotFound());
 api.MapGet("/appointments/next", async (ClaimsPrincipal u, PatientService s) => Results.Ok(await s.NextAppointmentAsync(ClinicOf(u), UserOf(u))));
 api.MapGet("/queue/me", async (ClaimsPrincipal u, QueueService q) => Results.Ok(await q.MineAsync(ClinicOf(u), UserOf(u))));
+// R1: the mother's own book; she records her child's milestones.
+api.MapGet("/book", async (ClaimsPrincipal u, RecordService s) => await s.MyBookAsync(ClinicOf(u), UserOf(u)) is { } b ? Results.Ok(b) : Results.NotFound());
+api.MapGet("/children/{id:guid}", async (Guid id, ClaimsPrincipal u, RecordService s) => Send(await s.MyChildAsync(ClinicOf(u), UserOf(u), id)));
+api.MapPost("/children/{id:guid}/milestones", async (Guid id, MilestoneRequest r, ClaimsPrincipal u, RecordService s, HttpContext c) =>
+    Send(await s.RecordMilestoneAsync(ClinicOf(u), UserOf(u), id, r, IpOf(c))));
 
 static Guid ClinicOf(ClaimsPrincipal u) => Guid.Parse(u.FindFirstValue("clinic_id")!);
 

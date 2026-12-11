@@ -7,7 +7,7 @@ import { Api, PatientHit } from '../core/api';
 import { I18n, Key } from '../core/i18n';
 import { EmptyState, ErrorState, Skeleton } from './states';
 
-export type SearchAction = 'checkin' | 'issue';
+export type SearchAction = 'checkin' | 'issue' | 'records';
 export interface SearchPick { action: SearchAction; hit: PatientHit }
 
 /** Debounced (300 ms) patient search. Under 2 characters no request is sent. Shows name and today's appointment only. */
@@ -44,6 +44,10 @@ export interface SearchPick { action: SearchAction; hit: PatientHit }
                   @if (actions().includes('checkin')) {
                     <button mat-flat-button type="button" [disabled]="disabled()" (click)="pick.emit({ action: 'checkin', hit: h })">
                       <i class="ph ph-user-plus" aria-hidden="true"></i>{{ i.t(label('checkin')) }}</button>
+                  }
+                  @if (actions().includes('records')) {
+                    <button mat-flat-button type="button" (click)="pick.emit({ action: 'records', hit: h })" data-testid="open-records">
+                      <i class="ph ph-book-open" aria-hidden="true"></i>{{ i.t(label('records')) }}</button>
                   }
                   @if (actions().includes('issue')) {
                     <button mat-stroked-button type="button" [disabled]="disabled()" (click)="pick.emit({ action: 'issue', hit: h })">
@@ -89,7 +93,7 @@ export class PatientSearch implements OnDestroy {
   private seq = 0;
   readonly hasQuery = computed(() => this.q().trim().length >= 2);
 
-  label(a: SearchAction): Key { return a === 'checkin' ? 'patients.checkin' : 'patients.issue'; }
+  label(a: SearchAction): Key { return a === 'checkin' ? 'patients.checkin' : a === 'issue' ? 'patients.issue' : 'patients.records'; }
 
   onType(v: string): void {
     this.q.set(v);

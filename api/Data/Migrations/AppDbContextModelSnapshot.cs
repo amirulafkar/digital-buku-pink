@@ -70,6 +70,131 @@ namespace Data.Migrations
                     b.ToTable("activation_code", (string)null);
                 });
 
+            modelBuilder.Entity("Data.Entities.AntenatalVisit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int?>("BpDiastolic")
+                        .HasColumnType("integer")
+                        .HasColumnName("bp_diastolic");
+
+                    b.Property<int?>("BpSystolic")
+                        .HasColumnType("integer")
+                        .HasColumnName("bp_systolic");
+
+                    b.Property<Guid>("ClinicId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("clinic_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int?>("FetalHeartRate")
+                        .HasColumnType("integer")
+                        .HasColumnName("fetal_heart_rate");
+
+                    b.Property<bool?>("FetalMovement")
+                        .HasColumnType("boolean")
+                        .HasColumnName("fetal_movement");
+
+                    b.Property<int?>("FundalHeightCm")
+                        .HasColumnType("integer")
+                        .HasColumnName("fundal_height_cm");
+
+                    b.Property<int?>("GestationWeeks")
+                        .HasColumnType("integer")
+                        .HasColumnName("gestation_weeks");
+
+                    b.Property<decimal?>("HbGdl")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("numeric(4,1)")
+                        .HasColumnName("hb_gdl");
+
+                    b.Property<DateOnly?>("NextAppointment")
+                        .HasColumnType("date")
+                        .HasColumnName("next_appointment");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<bool?>("Oedema")
+                        .HasColumnType("boolean")
+                        .HasColumnName("oedema");
+
+                    b.Property<string>("Place")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("place");
+
+                    b.Property<Guid>("PregnancyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pregnancy_id");
+
+                    b.Property<string>("Presentation")
+                        .HasColumnType("text")
+                        .HasColumnName("presentation");
+
+                    b.Property<int?>("Pulse")
+                        .HasColumnType("integer")
+                        .HasColumnName("pulse");
+
+                    b.Property<Guid>("StaffId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("staff_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("UrineProtein")
+                        .HasColumnType("text")
+                        .HasColumnName("urine_protein");
+
+                    b.Property<string>("UrineSugar")
+                        .HasColumnType("text")
+                        .HasColumnName("urine_sugar");
+
+                    b.Property<DateOnly>("VisitDate")
+                        .HasColumnType("date")
+                        .HasColumnName("visit_date");
+
+                    b.Property<decimal?>("WeightKg")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("weight_kg");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClinicId");
+
+                    b.HasIndex("StaffId");
+
+                    b.HasIndex("PregnancyId", "VisitDate");
+
+                    b.ToTable("antenatal_visit", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_antenatal_visit_bp", "(bp_systolic is null) = (bp_diastolic is null) and (bp_systolic is null or (bp_systolic between 50 and 260 and bp_diastolic between 30 and 180))");
+
+                            t.HasCheckConstraint("ck_antenatal_visit_gestation", "gestation_weeks is null or gestation_weeks between 0 and 45");
+
+                            t.HasCheckConstraint("ck_antenatal_visit_place", "place in ('K','R')");
+
+                            t.HasCheckConstraint("ck_antenatal_visit_presentation", "presentation is null or presentation in ('cephalic','breech','oblique','transverse','palpable','not_palpable')");
+
+                            t.HasCheckConstraint("ck_antenatal_visit_urine", "(urine_protein is null or urine_protein in ('nil','trace','p1','p2','p3')) and (urine_sugar is null or urine_sugar in ('nil','trace','p1','p2','p3'))");
+                        });
+                });
+
             modelBuilder.Entity("Data.Entities.Appointment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -180,6 +305,277 @@ namespace Data.Migrations
                     b.ToTable("audit_log", (string)null);
                 });
 
+            modelBuilder.Entity("Data.Entities.Child", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("ClinicId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("clinic_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly>("DateOfBirth")
+                        .HasColumnType("date")
+                        .HasColumnName("date_of_birth");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("display_name");
+
+                    b.Property<Guid>("MotherPatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("mother_patient_id");
+
+                    b.Property<Guid?>("PregnancyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pregnancy_id");
+
+                    b.Property<string>("Record")
+                        .ValueGeneratedOnAdd()
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("record")
+                        .HasDefaultValueSql("'{}'::jsonb");
+
+                    b.Property<string>("Region")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("region");
+
+                    b.Property<string>("Sex")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("sex");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("MotherPatientId");
+
+                    b.HasIndex("PregnancyId");
+
+                    b.HasIndex("ClinicId", "MotherPatientId");
+
+                    b.ToTable("child", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_child_region", "region in ('peninsular','sabah','sarawak')");
+
+                            t.HasCheckConstraint("ck_child_sex", "sex in ('L','P')");
+                        });
+                });
+
+            modelBuilder.Entity("Data.Entities.ChildImmunisation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("BatchNo")
+                        .HasColumnType("text")
+                        .HasColumnName("batch_no");
+
+                    b.Property<Guid>("ChildId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("child_id");
+
+                    b.Property<Guid>("ClinicId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("clinic_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<DateOnly>("GivenOn")
+                        .HasColumnType("date")
+                        .HasColumnName("given_on");
+
+                    b.Property<Guid>("StaffId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("staff_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("VaccineCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("vaccine_code");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClinicId");
+
+                    b.HasIndex("StaffId");
+
+                    b.HasIndex("ChildId", "VaccineCode")
+                        .IsUnique();
+
+                    b.ToTable("child_immunisation");
+                });
+
+            modelBuilder.Entity("Data.Entities.ChildMeasurement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("BmiStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("bmi_status");
+
+                    b.Property<Guid>("ChildId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("child_id");
+
+                    b.Property<Guid>("ClinicId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("clinic_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<decimal?>("HeadCm")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("numeric(4,1)")
+                        .HasColumnName("head_cm");
+
+                    b.Property<decimal?>("LengthCm")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("numeric(5,1)")
+                        .HasColumnName("length_cm");
+
+                    b.Property<string>("LengthStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("length_status");
+
+                    b.Property<DateOnly>("MeasuredOn")
+                        .HasColumnType("date")
+                        .HasColumnName("measured_on");
+
+                    b.Property<Guid>("StaffId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("staff_id");
+
+                    b.Property<bool>("Standing")
+                        .HasColumnType("boolean")
+                        .HasColumnName("standing");
+
+                    b.Property<decimal?>("WeightKg")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("weight_kg");
+
+                    b.Property<string>("WeightStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("weight_status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClinicId");
+
+                    b.HasIndex("StaffId");
+
+                    b.HasIndex("ChildId", "MeasuredOn");
+
+                    b.ToTable("child_measurement", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_child_measurement_any", "weight_kg is not null or length_cm is not null or head_cm is not null");
+
+                            t.HasCheckConstraint("ck_child_measurement_status", "(weight_status is null or weight_status in ('normal','kbb','kbbt','mp')) and (length_status is null or length_status in ('normal','b','bt','me')) and (bmi_status is null or bmi_status in ('normal','s','st','rlbb','lbb'))");
+                        });
+                });
+
+            modelBuilder.Entity("Data.Entities.ChildMilestone", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<DateOnly>("AchievedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("achieved_on");
+
+                    b.Property<Guid>("ChildId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("child_id");
+
+                    b.Property<Guid>("ClinicId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("clinic_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("ItemCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("item_code");
+
+                    b.Property<Guid>("RecordedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recorded_by");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClinicId");
+
+                    b.HasIndex("RecordedBy");
+
+                    b.HasIndex("ChildId", "ItemCode")
+                        .IsUnique();
+
+                    b.ToTable("child_milestone");
+                });
+
             modelBuilder.Entity("Data.Entities.Clinic", b =>
                 {
                     b.Property<Guid>("Id")
@@ -217,6 +613,69 @@ namespace Data.Migrations
                         .IsUnique();
 
                     b.ToTable("clinic", (string)null);
+                });
+
+            modelBuilder.Entity("Data.Entities.ColourCodeChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("ClinicId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("clinic_id");
+
+                    b.Property<string>("Colour")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("colour");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Factors")
+                        .ValueGeneratedOnAdd()
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("factors")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Phase")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("phase");
+
+                    b.Property<Guid>("PregnancyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pregnancy_id");
+
+                    b.Property<Guid>("StaffId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("staff_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClinicId");
+
+                    b.HasIndex("StaffId");
+
+                    b.HasIndex("PregnancyId", "CreatedAt");
+
+                    b.ToTable("colour_code_change", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_colour_code_change_colour", "(phase = 'antenatal' and colour in ('red','yellow','green','white')) or (phase = 'postnatal' and colour in ('red','yellow'))");
+
+                            t.HasCheckConstraint("ck_colour_code_change_phase", "phase in ('antenatal','postnatal')");
+                        });
                 });
 
             modelBuilder.Entity("Data.Entities.Patient", b =>
@@ -270,6 +729,133 @@ namespace Data.Migrations
                             t.HasCheckConstraint("ck_patient_language", "language in ('ms','en')");
 
                             t.HasCheckConstraint("ck_patient_phone_digits", "phone ~ '^[0-9]{8,15}$'");
+                        });
+                });
+
+            modelBuilder.Entity("Data.Entities.Pregnancy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<decimal?>("BookingWeightKg")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("booking_weight_kg");
+
+                    b.Property<Guid>("ClinicId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("clinic_id");
+
+                    b.Property<string>("Colour")
+                        .HasColumnType("text")
+                        .HasColumnName("colour");
+
+                    b.Property<string>("ColourPhase")
+                        .HasColumnType("text")
+                        .HasColumnName("colour_phase");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly?>("Edd")
+                        .HasColumnType("date")
+                        .HasColumnName("edd");
+
+                    b.Property<int?>("Gravida")
+                        .HasColumnType("integer")
+                        .HasColumnName("gravida");
+
+                    b.Property<decimal?>("HeightCm")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("numeric(5,1)")
+                        .HasColumnName("height_cm");
+
+                    b.Property<DateOnly?>("Lnmp")
+                        .HasColumnType("date")
+                        .HasColumnName("lnmp");
+
+                    b.Property<bool>("LnmpUncertain")
+                        .HasColumnType("boolean")
+                        .HasColumnName("lnmp_uncertain");
+
+                    b.Property<int?>("ParaBirths")
+                        .HasColumnType("integer")
+                        .HasColumnName("para_births");
+
+                    b.Property<int?>("ParaLosses")
+                        .HasColumnType("integer")
+                        .HasColumnName("para_losses");
+
+                    b.Property<Guid>("PatientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("patient_id");
+
+                    b.Property<decimal?>("PrePregnancyWeightKg")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("pre_pregnancy_weight_kg");
+
+                    b.Property<string>("Record")
+                        .ValueGeneratedOnAdd()
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("record")
+                        .HasDefaultValueSql("'{}'::jsonb");
+
+                    b.Property<DateOnly?>("Redd")
+                        .HasColumnType("date")
+                        .HasColumnName("redd");
+
+                    b.Property<string>("RegistrationNo")
+                        .HasColumnType("text")
+                        .HasColumnName("registration_no");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("PatientId")
+                        .IsUnique()
+                        .HasFilter("status = 'open'");
+
+                    b.HasIndex("ClinicId", "PatientId");
+
+                    b.ToTable("pregnancy", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_pregnancy_colour", "colour is null or colour in ('red','yellow','green','white')");
+
+                            t.HasCheckConstraint("ck_pregnancy_colour_phase", "colour_phase is null or colour_phase in ('antenatal','postnatal')");
+
+                            t.HasCheckConstraint("ck_pregnancy_gravida", "gravida is null or gravida between 1 and 30");
+
+                            t.HasCheckConstraint("ck_pregnancy_para", "(para_births is null or para_births between 0 and 30) and (para_losses is null or para_losses between 0 and 30)");
+
+                            t.HasCheckConstraint("ck_pregnancy_status", "status in ('open','closed')");
                         });
                 });
 
@@ -644,6 +1230,27 @@ namespace Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Data.Entities.AntenatalVisit", b =>
+                {
+                    b.HasOne("Data.Entities.Clinic", null)
+                        .WithMany()
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Entities.Pregnancy", null)
+                        .WithMany()
+                        .HasForeignKey("PregnancyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Entities.Staff", null)
+                        .WithMany()
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Data.Entities.Appointment", b =>
                 {
                     b.HasOne("Data.Entities.Clinic", null)
@@ -672,11 +1279,142 @@ namespace Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("Data.Entities.Child", b =>
+                {
+                    b.HasOne("Data.Entities.Clinic", null)
+                        .WithMany()
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Entities.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("MotherPatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Entities.Pregnancy", null)
+                        .WithMany()
+                        .HasForeignKey("PregnancyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Data.Entities.Staff", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Data.Entities.ChildImmunisation", b =>
+                {
+                    b.HasOne("Data.Entities.Child", null)
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Entities.Clinic", null)
+                        .WithMany()
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Entities.Staff", null)
+                        .WithMany()
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Data.Entities.ChildMeasurement", b =>
+                {
+                    b.HasOne("Data.Entities.Child", null)
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Entities.Clinic", null)
+                        .WithMany()
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Entities.Staff", null)
+                        .WithMany()
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Data.Entities.ChildMilestone", b =>
+                {
+                    b.HasOne("Data.Entities.Child", null)
+                        .WithMany()
+                        .HasForeignKey("ChildId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Entities.Clinic", null)
+                        .WithMany()
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Entities.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("RecordedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Data.Entities.ColourCodeChange", b =>
+                {
+                    b.HasOne("Data.Entities.Clinic", null)
+                        .WithMany()
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Entities.Pregnancy", null)
+                        .WithMany()
+                        .HasForeignKey("PregnancyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Entities.Staff", null)
+                        .WithMany()
+                        .HasForeignKey("StaffId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Data.Entities.Patient", b =>
                 {
                     b.HasOne("Data.Entities.Clinic", null)
                         .WithMany()
                         .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Data.Entities.Pregnancy", b =>
+                {
+                    b.HasOne("Data.Entities.Clinic", null)
+                        .WithMany()
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Entities.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Data.Entities.Staff", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

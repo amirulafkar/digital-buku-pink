@@ -12,6 +12,7 @@
         <a routerLink="/queue" routerLinkActive="on"><i class="ph ph-list-numbers" aria-hidden="true"></i>{{ i.t('nav.queue') }}</a>
         @if (auth.isNurse()) {
           <a routerLink="/patients" routerLinkActive="on"><i class="ph ph-users" aria-hidden="true"></i>{{ i.t('nav.patients') }}</a>
+          <a routerLink="/records" routerLinkActive="on"><i class="ph ph-book-open" aria-hidden="true"></i>{{ i.t('nav.records') }}</a>
         }
         <a routerLink="/codes" routerLinkActive="on"><i class="ph ph-key" aria-hidden="true"></i>{{ i.t('nav.codes') }}</a>
       </nav>

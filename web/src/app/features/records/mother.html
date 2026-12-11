@@ -1,0 +1,176 @@
+<form class="panel" (ngSubmit)="save()" aria-labelledby="m-h">
+  <h2 id="m-h">{{ r('preg.header') }}</h2>
+  @if (pregnancy().status === 'closed') { <p class="muted">{{ r('preg.closed') }}</p> }
+  <p class="facts">
+    @if (weeks() !== null && pregnancy().status === 'open') { <span><b>{{ r('preg.weeksToday', { weeks: weeks()! }) }}</b></span> }
+    @if (preBmi(); as b) { <span>{{ r('preg.bmi', { bmi: b }) }}</span> }
+    @if (gwg(); as g) { <span>{{ r('preg.gwg', { from: g[0], to: g[1] }) }}</span> }
+    @if (gained() !== null) { <span>{{ r('preg.gained', { kg: gained()! }) }}</span> }
+  </p>
+  <fieldset class="row" [disabled]="ro()">
+    <mat-form-field appearance="outline"><mat-label>{{ r('preg.registrationNo') }}</mat-label>
+      <input matInput name="reg" maxlength="60" [(ngModel)]="h.registrationNo" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>{{ r('preg.lnmp') }}</mat-label>
+      <input matInput type="date" name="lnmp" [max]="today()" [(ngModel)]="h.lnmp" data-testid="lnmp" /></mat-form-field>
+    <mat-checkbox [disabled]="ro()" name="lnmpU" [(ngModel)]="h.lnmpUncertain">{{ r('preg.lnmpUncertain') }}</mat-checkbox>
+    <mat-form-field appearance="outline"><mat-label>{{ r('preg.edd') }}</mat-label>
+      <input matInput type="date" name="edd" [(ngModel)]="h.edd" data-testid="edd" />
+      @if (eddSuggestion(); as s) { @if (s !== h.edd) { <mat-hint>{{ r('preg.edd.suggest', { date: s }) }}</mat-hint> } }
+    </mat-form-field>
+    @if (eddSuggestion(); as s) { @if (s !== h.edd && !ro()) {
+      <button mat-stroked-button type="button" (click)="h.edd = s" data-testid="use-edd">{{ r('preg.edd.use') }}</button> } }
+    <mat-form-field appearance="outline"><mat-label>{{ r('preg.redd') }}</mat-label>
+      <input matInput type="date" name="redd" [(ngModel)]="h.redd" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>{{ r('preg.gravida') }}</mat-label>
+      <input matInput type="number" name="g" min="1" max="30" [(ngModel)]="h.gravida" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>{{ r('preg.paraBirths') }}</mat-label>
+      <input matInput type="number" name="pb" min="0" max="30" [(ngModel)]="h.paraBirths" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>{{ r('preg.paraLosses') }}</mat-label>
+      <input matInput type="number" name="pl" min="0" max="30" [(ngModel)]="h.paraLosses" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>{{ r('preg.height') }}</mat-label>
+      <input matInput type="number" name="ht" min="100" max="220" step="0.1" [(ngModel)]="h.heightCm" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>{{ r('preg.prePregnancyWeight') }}</mat-label>
+      <input matInput type="number" name="ppw" min="25" max="250" step="0.1" [(ngModel)]="h.prePregnancyWeightKg" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>{{ r('preg.bookingWeight') }}</mat-label>
+      <input matInput type="number" name="bw" min="25" max="250" step="0.1" [(ngModel)]="h.bookingWeightKg" /></mat-form-field>
+  </fieldset>
+
+  <h3>{{ r('sec.previous') }}</h3>
+  <fieldset [disabled]="ro()">
+    <ul class="list">
+      @for (pp of d.previousPregnancies; track $index; let n = $index) {
+        <li class="item row">
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.year') }}</mat-label><input matInput type="number" [name]="'py' + n" [(ngModel)]="pp.year" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.outcome') }}</mat-label>
+            <mat-select [name]="'po' + n" [(ngModel)]="pp.outcome" [disabled]="ro()"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+              @for (c of C.outcome; track c) { <mat-option [value]="c">{{ r('outcome.' + c) }}</mat-option> }</mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.gestationWeeks') }}</mat-label><input matInput type="number" [name]="'pw' + n" [(ngModel)]="pp.gestationWeeks" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.deliveryType') }}</mat-label>
+            <mat-select [name]="'pd' + n" [(ngModel)]="pp.deliveryType" [disabled]="ro()"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+              @for (c of C.deliveryType; track c) { <mat-option [value]="c">{{ r('deliveryType.' + c) }}</mat-option> }</mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.place') }}</mat-label><input matInput maxlength="60" [name]="'pp' + n" [(ngModel)]="pp.place" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.sex') }}</mat-label>
+            <mat-select [name]="'ps' + n" [(ngModel)]="pp.sex" [disabled]="ro()"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+              @for (c of C.sex; track c) { <mat-option [value]="c">{{ r('sex.' + c) }}</mat-option> }</mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.birthWeightKg') }}</mat-label><input matInput type="number" step="0.01" [name]="'pbw' + n" [(ngModel)]="pp.birthWeightKg" /></mat-form-field>
+          <mat-form-field appearance="outline" class="wide"><mat-label>{{ r('f.complications') }}</mat-label><input matInput maxlength="500" [name]="'pc' + n" [(ngModel)]="pp.complications" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.babyNow') }}</mat-label><input matInput maxlength="60" [name]="'pn' + n" [(ngModel)]="pp.babyNow" /></mat-form-field>
+          @if (!ro()) { <div class="acts"><button mat-button type="button" (click)="remove(d.previousPregnancies, n)"><i class="ph ph-trash" aria-hidden="true"></i>{{ r('remove') }}</button></div> }
+        </li>
+      } @empty { <li class="muted">{{ r('none') }}</li> }
+    </ul>
+    @if (!ro()) { <button mat-stroked-button type="button" (click)="add(d.previousPregnancies, {})"><i class="ph ph-plus" aria-hidden="true"></i>{{ r('add') }}</button> }
+  </fieldset>
+
+  <h3>{{ r('sec.history') }}</h3>
+  <fieldset [disabled]="ro()" class="row">
+    <mat-form-field appearance="outline"><mat-label>{{ r('f.menstrualDays') }}</mat-label><input matInput type="number" name="md" [(ngModel)]="d.history!.menstrualDays" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>{{ r('f.cycleDays') }}</mat-label><input matInput type="number" name="cd" [(ngModel)]="d.history!.cycleDays" /></mat-form-field>
+    <mat-checkbox [disabled]="ro()" name="fpu" [(ngModel)]="d.history!.familyPlanning!.used">{{ r('f.fpUsed') }}</mat-checkbox>
+    <mat-form-field appearance="outline"><mat-label>{{ r('f.fpMethod') }}</mat-label><input matInput maxlength="60" name="fpm" [(ngModel)]="d.history!.familyPlanning!.method" /></mat-form-field>
+    <mat-form-field appearance="outline"><mat-label>{{ r('f.fpMonths') }}</mat-label><input matInput type="number" name="fpd" [(ngModel)]="d.history!.familyPlanning!.durationMonths" /></mat-form-field>
+    <mat-checkbox [disabled]="ro()" name="sm" [(ngModel)]="d.history!.smokingMother">{{ r('f.smokingMother') }}</mat-checkbox>
+    <mat-checkbox [disabled]="ro()" name="sh" [(ngModel)]="d.history!.smokingHusband">{{ r('f.smokingHusband') }}</mat-checkbox>
+    <mat-checkbox [disabled]="ro()" name="tb" [(ngModel)]="d.history!.tbCough2Weeks">{{ r('f.tbCough') }}</mat-checkbox>
+    <div class="wide"><p class="muted">{{ r('f.conditions') }}</p>
+      <div class="checks">@for (c of C.conditions; track c) {
+        <label><input type="checkbox" [checked]="d.history!.conditions!.includes(c)" (change)="toggle(d.history!.conditions!, c, $any($event.target).checked)" />{{ r('condition.' + c) }}</label> }</div></div>
+    <mat-form-field appearance="outline" class="wide"><mat-label>{{ r('f.conditionsOther') }}</mat-label><input matInput maxlength="500" name="co" [(ngModel)]="d.history!.conditionsOther" /></mat-form-field>
+    <div class="wide"><p class="muted">{{ r('f.familyConditions') }}</p>
+      <div class="checks">@for (c of C.familyConditions; track c) {
+        <label><input type="checkbox" [checked]="d.history!.familyConditions!.includes(c)" (change)="toggle(d.history!.familyConditions!, c, $any($event.target).checked)" />{{ r('condition.' + c) }}</label> }</div></div>
+    <mat-form-field appearance="outline" class="wide"><mat-label>{{ r('f.familyOther') }}</mat-label><input matInput maxlength="500" name="fo" [(ngModel)]="d.history!.familyOther" /></mat-form-field>
+  </fieldset>
+
+  <h3>{{ r('sec.tetanus') }}</h3>
+  <fieldset [disabled]="ro()">
+    <ul class="list">
+      @for (t of d.tetanus; track $index; let n = $index) {
+        <li class="item row">
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.dose') }}</mat-label>
+            <mat-select [name]="'td' + n" [(ngModel)]="t.dose" [disabled]="ro()">@for (c of C.tetanus; track c) { <mat-option [value]="c">{{ r('tetanus.' + c) }}</mat-option> }</mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.date') }}</mat-label><input matInput type="date" [name]="'tdt' + n" [(ngModel)]="t.date" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.batchNo') }}</mat-label><input matInput maxlength="60" [name]="'tb' + n" [(ngModel)]="t.batchNo" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.expiryDate') }}</mat-label><input matInput type="date" [name]="'te' + n" [(ngModel)]="t.expiryDate" /></mat-form-field>
+          @if (!ro()) { <div class="acts"><button mat-button type="button" (click)="remove(d.tetanus, n)"><i class="ph ph-trash" aria-hidden="true"></i>{{ r('remove') }}</button></div> }
+        </li>
+      } @empty { <li class="muted">{{ r('none') }}</li> }
+    </ul>
+    @if (!ro()) { <button mat-stroked-button type="button" (click)="add(d.tetanus, {})"><i class="ph ph-plus" aria-hidden="true"></i>{{ r('add') }}</button> }
+  </fieldset>
+
+  <h3>{{ r('sec.blood') }}</h3>
+  <fieldset [disabled]="ro()">
+    <div class="row">
+      <mat-form-field appearance="outline"><mat-label>{{ r('f.bloodGroup') }}</mat-label>
+        <mat-select name="bg" [(ngModel)]="d.bloodTests!.bloodGroup" [disabled]="ro()"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+          @for (c of C.bloodGroup; track c) { <mat-option [value]="c">{{ r('bloodGroup.' + c) }}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ r('f.rhesus') }}</mat-label>
+        <mat-select name="rh" [(ngModel)]="d.bloodTests!.rhesus" [disabled]="ro()"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+          @for (c of C.rhesus; track c) { <mat-option [value]="c">{{ r('rhesus.' + c) }}</mat-option> }</mat-select></mat-form-field>
+    </div>
+    <ul class="list">
+      @for (b of d.bloodTests!.entries!; track $index; let n = $index) {
+        <li class="item row">
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.test') }}</mat-label>
+            <mat-select [name]="'bt' + n" [(ngModel)]="b.test" [disabled]="ro()">@for (c of C.bloodTest; track c) { <mat-option [value]="c">{{ r('bloodTest.' + c) }}</mat-option> }</mat-select></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.date') }}</mat-label><input matInput type="date" [name]="'btd' + n" [(ngModel)]="b.date" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.result') }}</mat-label>
+            <mat-select [name]="'btr' + n" [(ngModel)]="b.result" [disabled]="ro()"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+              @for (c of C.testResult; track c) { <mat-option [value]="c">{{ r('testResult.' + c) }}</mat-option> }</mat-select></mat-form-field>
+          @if (!ro()) { <div class="acts"><button mat-button type="button" (click)="remove(d.bloodTests!.entries!, n)"><i class="ph ph-trash" aria-hidden="true"></i>{{ r('remove') }}</button></div> }
+        </li>
+      }
+    </ul>
+    @if (!ro()) { <button mat-stroked-button type="button" (click)="add(d.bloodTests!.entries!, {})"><i class="ph ph-plus" aria-hidden="true"></i>{{ r('add') }}</button> }
+  </fieldset>
+
+  <h3>{{ r('sec.ogtt') }}</h3>
+  <fieldset [disabled]="ro()">
+    <ul class="list">
+      @for (o of d.ogtt; track $index; let n = $index) {
+        <li class="item row">
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.date') }}</mat-label><input matInput type="date" [name]="'od' + n" [(ngModel)]="o.date" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.fasting') }}</mat-label><input matInput type="number" step="0.1" [name]="'of' + n" [(ngModel)]="o.fastingMmol" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.twoHour') }}</mat-label><input matInput type="number" step="0.1" [name]="'o2' + n" [(ngModel)]="o.twoHourMmol" /></mat-form-field>
+          @if (ogttFlag(o)) { <p class="flag">{{ r('visit.flag') }}</p> }
+          @if (!ro()) { <div class="acts"><button mat-button type="button" (click)="remove(d.ogtt, n)"><i class="ph ph-trash" aria-hidden="true"></i>{{ r('remove') }}</button></div> }
+        </li>
+      } @empty { <li class="muted">{{ r('none') }}</li> }
+    </ul>
+    @if (!ro()) { <button mat-stroked-button type="button" (click)="add(d.ogtt, {})"><i class="ph ph-plus" aria-hidden="true"></i>{{ r('add') }}</button> }
+  </fieldset>
+
+  <h3>{{ r('sec.ultrasound') }}</h3>
+  <fieldset [disabled]="ro()">
+    <ul class="list">
+      @for (u of d.ultrasound; track $index; let n = $index) {
+        <li class="item row">
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.date') }}</mat-label><input matInput type="date" [name]="'ud' + n" [(ngModel)]="u.date" /></mat-form-field>
+          <mat-form-field appearance="outline"><mat-label>{{ r('f.gestationWeeks') }}</mat-label><input matInput type="number" [name]="'uw' + n" [(ngModel)]="u.gestationWeeks" /></mat-form-field>
+          <mat-form-field appearance="outline" class="wide"><mat-label>{{ r('f.findings') }}</mat-label><input matInput maxlength="500" [name]="'uf' + n" [(ngModel)]="u.findings" /></mat-form-field>
+          @if (!ro()) { <div class="acts"><button mat-button type="button" (click)="remove(d.ultrasound, n)"><i class="ph ph-trash" aria-hidden="true"></i>{{ r('remove') }}</button></div> }
+        </li>
+      } @empty { <li class="muted">{{ r('none') }}</li> }
+    </ul>
+    @if (!ro()) { <button mat-stroked-button type="button" (click)="add(d.ultrasound, {})"><i class="ph ph-plus" aria-hidden="true"></i>{{ r('add') }}</button> }
+  </fieldset>
+
+  <fieldset [disabled]="ro()" class="row">
+    <mat-form-field appearance="outline"><mat-label>{{ r('f.preferredPlace') }}</mat-label><input matInput maxlength="60" name="pdp" [(ngModel)]="d.preferredDeliveryPlace" /></mat-form-field>
+  </fieldset>
+
+  <p class="msg" [class.bad]="msg()?.bad" role="status" aria-live="polite">{{ msg()?.text }}</p>
+  @if (!ro()) {
+    <div class="acts">
+      <button mat-flat-button type="submit" [disabled]="busy()" data-testid="save-mother"><i class="ph ph-floppy-disk" aria-hidden="true"></i>{{ r('save') }}</button>
+      @if (!confirmClose()) {
+        <button mat-stroked-button type="button" [disabled]="busy()" (click)="confirmClose.set(true)">{{ r('preg.close') }}</button>
+      } @else {
+        <span>{{ r('preg.close.confirm') }}</span>
+        <button mat-stroked-button type="button" [disabled]="busy()" (click)="save(true)" data-testid="close-yes">{{ r('yes') }}</button>
+        <button mat-button type="button" (click)="confirmClose.set(false)">{{ r('no') }}</button>
+      }
+    </div>
+  }
+</form>

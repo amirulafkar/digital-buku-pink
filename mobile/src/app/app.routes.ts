@@ -10,6 +10,9 @@ export const routes: Routes = [
   { path: 'status', canActivate: [authGuard], loadComponent: () => import('./features/status/status').then(m => m.Status), data: { titleKey: 'title.status' } },
   // FR-10 notifications (Inbox) were cut for this slice; Settings takes the fourth tab.
   { path: 'settings', canActivate: [authGuard], loadComponent: () => import('./features/settings/settings').then(m => m.Settings), data: { titleKey: 'title.settings' } },
+  // R1 (human request 2026-12-11): read-only mother book; the mother records her child's milestones. Reached from Home, so the tab bar keeps four tabs.
+  { path: 'book', canActivate: [authGuard], loadComponent: () => import('./features/book/book').then(m => m.BookPage), data: { titleKey: 'title.book' } },
+  { path: 'book/child/:id', canActivate: [authGuard], loadComponent: () => import('./features/book/child').then(m => m.ChildPage), data: { titleKey: 'title.child' } },
   { path: '', pathMatch: 'full', redirectTo: 'login' },
   { path: '**', redirectTo: 'login' },
 ];

@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import type { Book, ChildRecord, Immunisation, Measurement, Pregnancy, Visit } from './records';
 
 export type Status = 'waiting' | 'called' | 'in_room' | 'completed' | 'missed';
 
@@ -37,4 +38,18 @@ export class Api {
     { walkInName, idempotencyKey: crypto.randomUUID() }));
   issueCode = (patientId: string) => firstValueFrom(this.http.post<{ code: string; expiresAt: string }>(`${this.base}/activation-codes`, { patientId }));
   codes = () => firstValueFrom(this.http.get<CodeRow[]>(`${this.base}/activation-codes`));
+
+  // R1 records (human request 2026-12-11). Writes are nurse only on the server; the clinic comes from the token.
+  book = (patientId: string) => firstValueFrom(this.http.get<Book>(`${this.base}/patients/${patientId}/book`));
+  createPregnancy = (patientId: string, body: object) => firstValueFrom(this.http.post<Pregnancy>(`${this.base}/patients/${patientId}/pregnancies`, body));
+  updatePregnancy = (id: string, body: object) => firstValueFrom(this.http.patch<Pregnancy>(`${this.base}/pregnancies/${id}`, body));
+  addVisit = (pregnancyId: string, body: Partial<Visit>) => firstValueFrom(this.http.post<Visit>(`${this.base}/pregnancies/${pregnancyId}/visits`, body));
+  updateVisit = (id: string, body: Partial<Visit>) => firstValueFrom(this.http.patch<Visit>(`${this.base}/visits/${id}`, body));
+  setColour = (pregnancyId: string, body: { phase: string; colour: string; factors: string[]; note: string | null }) =>
+    firstValueFrom(this.http.post(`${this.base}/pregnancies/${pregnancyId}/colour`, body));
+  createChild = (patientId: string, body: object) => firstValueFrom(this.http.post<ChildRecord>(`${this.base}/patients/${patientId}/children`, body));
+  child = (id: string) => firstValueFrom(this.http.get<ChildRecord>(`${this.base}/children/${id}`));
+  updateChild = (id: string, body: object) => firstValueFrom(this.http.patch<ChildRecord>(`${this.base}/children/${id}`, body));
+  addMeasurement = (childId: string, body: Partial<Measurement>) => firstValueFrom(this.http.post<Measurement>(`${this.base}/children/${childId}/measurements`, body));
+  addImmunisation = (childId: string, body: Partial<Immunisation>) => firstValueFrom(this.http.post<Immunisation>(`${this.base}/children/${childId}/immunisations`, body));
 }

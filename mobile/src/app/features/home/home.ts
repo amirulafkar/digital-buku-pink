@@ -31,6 +31,7 @@ import { ErrorState, Skeleton } from '../../shared/states';
         } @else {
           <a class="btn primary block" routerLink="/scan" data-testid="home-checkin"><i class="ph ph-qr-code" aria-hidden="true"></i>{{ i.t('home.checkin') }}</a>
         }
+        <a class="btn block" routerLink="/book" data-testid="home-book"><i class="ph ph-book-open" aria-hidden="true"></i>{{ i.t('home.book') }}</a>
       }
     </section>`,
   styles: [`

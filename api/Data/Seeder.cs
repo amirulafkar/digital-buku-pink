@@ -17,7 +17,8 @@ public static class Seeder
         if (s1Done)
         {
             var s2Added = await SeedS2Async(db, staffPassword);
-            return new SeedResult([], !s2Added);
+            var r1Added = await SeedR1Async(db);
+            return new SeedResult([], !s2Added && !r1Added);
         }
 
         var hasher = new PasswordHasher<UserAccount>();
@@ -70,6 +71,7 @@ public static class Seeder
         }
         await db.SaveChangesAsync();
         await SeedS2Async(db, staffPassword);
+        await SeedR1Async(db);
         return new SeedResult(codes, false);
     }
 
@@ -88,6 +90,64 @@ public static class Seeder
         var acc = new UserAccount { StaffId = rina.Id, Username = "rina.demo", Status = AccountStatus.Active };
         acc.PasswordHash = new PasswordHasher<UserAccount>().HashPassword(acc, staffPassword);
         db.UserAccounts.Add(acc);
+        await db.SaveChangesAsync();
+        return true;
+    }
+    /// <summary>
+    /// R1 additions (human request 2026-12-11): an open pregnancy record for Siti with three visits and a colour code,
+    /// and a baby girl for Dewi with birth details, two measurements and her first doses. Every value is invented for the demo.
+    /// </summary>
+    private static async Task<bool> SeedR1Async(AppDbContext db)
+    {
+        var clinic = await db.Clinics.FirstAsync(c => c.Code == ClinicCode);
+        if (await db.Pregnancies.AnyAsync(x => x.ClinicId == clinic.Id)) return false;
+        var nurse = await db.Staff.FirstAsync(x => x.ClinicId == clinic.Id && x.Role == Roles.Nurse);
+        var siti = await db.Patients.FirstAsync(x => x.ClinicId == clinic.Id && x.DisplayName == "Siti (demo)");
+        var dewi = await db.Patients.FirstAsync(x => x.ClinicId == clinic.Id && x.DisplayName == "Dewi (demo)");
+        var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(8));
+
+        var lnmp = today.AddDays(-7 * 20);
+        var preg = new Pregnancy
+        {
+            ClinicId = clinic.Id, PatientId = siti.Id, CreatedBy = nurse.Id, RegistrationNo = "DEMO-0001",
+            Lnmp = lnmp, Edd = lnmp.AddDays(280), Gravida = 2, ParaBirths = 1, ParaLosses = 0,
+            HeightCm = 156.0m, PrePregnancyWeightKg = 54.0m, BookingWeightKg = 55.2m, Colour = "green", ColourPhase = "antenatal",
+            Record = """{"previousPregnancies":[{"year":2023,"outcome":"live_birth","gestationWeeks":39,"deliveryType":"spontaneous","place":"Hospital (demo)","sex":"P","birthWeightKg":3.1}],"history":{"menstrualDays":5,"cycleDays":28,"familyPlanning":{"used":false},"smokingMother":false,"smokingHusband":false,"conditions":[],"familyConditions":["diabetes"],"tbCough2Weeks":false},"tetanus":[{"dose":"booster","date":"%TT%"}],"bloodTests":{"bloodGroup":"O","rhesus":"positive"}}""".Replace("%TT%", today.AddDays(-7 * 10).ToString("yyyy-MM-dd")),
+        };
+        db.Pregnancies.Add(preg);
+        await db.SaveChangesAsync();
+        var weeks = new[] { 8, 14, 20 };
+        decimal weight = 55.2m;
+        foreach (var w in weeks)
+        {
+            db.AntenatalVisits.Add(new AntenatalVisit
+            {
+                ClinicId = clinic.Id, PregnancyId = preg.Id, StaffId = nurse.Id, VisitDate = lnmp.AddDays(7 * w), Place = "K",
+                GestationWeeks = w, WeightKg = weight, BpSystolic = 110, BpDiastolic = 70, UrineProtein = "nil", UrineSugar = "nil",
+                HbGdl = w == 8 ? 11.8m : null, FundalHeightCm = w >= 20 ? 20 : null, FetalHeartRate = w >= 14 ? 145 : null,
+                NextAppointment = w == 20 ? today.AddDays(28) : null,
+            });
+            weight += 1.4m;
+        }
+        db.ColourCodeChanges.Add(new ColourCodeChange
+        {
+            ClinicId = clinic.Id, PregnancyId = preg.Id, StaffId = nurse.Id, Phase = "antenatal", Colour = "green", Factors = """["an_green_01"]""",
+        });
+
+        var dob = today.AddDays(-75);
+        var baby = new Child
+        {
+            ClinicId = clinic.Id, MotherPatientId = dewi.Id, CreatedBy = nurse.Id, DisplayName = "Baby Aisyah (demo)", Sex = "P",
+            DateOfBirth = dob, Region = "peninsular",
+            Record = """{"birth":{"time":"08:40","placeType":"hospital","gestationWeeks":39,"birthType":"normal","plurality":"single","apgar1":8,"apgar5":9,"birthWeightKg":3.05,"lengthCm":49.0,"headCm":34.0,"motherBloodGroup":"A","motherRhesus":"positive","vitaminK":true},"screening":{"g6pd":"normal","hearing":[{"test":"oae","left":"pass","right":"pass"}]}}""",
+        };
+        db.Children.Add(baby);
+        await db.SaveChangesAsync();
+        db.ChildMeasurements.AddRange(
+            new ChildMeasurement { ClinicId = clinic.Id, ChildId = baby.Id, StaffId = nurse.Id, MeasuredOn = dob, WeightKg = 3.05m, LengthCm = 49.0m, HeadCm = 34.0m },
+            new ChildMeasurement { ClinicId = clinic.Id, ChildId = baby.Id, StaffId = nurse.Id, MeasuredOn = dob.AddDays(60), WeightKg = 5.1m, LengthCm = 57.5m, HeadCm = 38.5m, WeightStatus = "normal", LengthStatus = "normal" });
+        foreach (var (code, days) in new[] { ("bcg", 0), ("hepb1", 0), ("hexa1", 61) })
+            db.ChildImmunisations.Add(new ChildImmunisation { ClinicId = clinic.Id, ChildId = baby.Id, StaffId = nurse.Id, VaccineCode = code, GivenOn = dob.AddDays(days), BatchNo = "DEMO-B1" });
         await db.SaveChangesAsync();
         return true;
     }

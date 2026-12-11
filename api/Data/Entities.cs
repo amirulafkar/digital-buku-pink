@@ -1,6 +1,6 @@
 namespace Data.Entities;
 
-// Synthetic, minimal data only (NFR-03). No clinical fields, no IC, no address.
+// Synthetic, minimal data only (NFR-03). No IC, no address. Clinical record fields exist only in the R1 tables (RecordEntities.cs), added at the human's request on 2026-12-11, and hold invented demo values.
 public class Clinic
 {
     public Guid Id { get; set; } = Guid.NewGuid();

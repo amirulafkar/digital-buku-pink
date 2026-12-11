@@ -1,0 +1,178 @@
+@if (children().length) {
+  <div class="acts pick">
+    @for (c of children(); track c.id) {
+      <button mat-stroked-button type="button" [class.on]="selected() === c.id" (click)="open(c.id)">{{ c.displayName }} · {{ r('child.age', { months: age(c) }) }}</button>
+    }
+  </div>
+} @else { <p class="muted">{{ r('child.none') }}</p> }
+
+@if (!ro()) {
+  @if (!adding()) {
+    <div><button mat-stroked-button type="button" (click)="adding.set(true)" data-testid="add-child"><i class="ph ph-plus" aria-hidden="true"></i>{{ r('child.add') }}</button></div>
+  } @else {
+    <form class="panel" (ngSubmit)="create()">
+      <h2>{{ r('child.add') }}</h2>
+      <div class="row">
+        <mat-form-field appearance="outline"><mat-label>{{ r('child.name') }}</mat-label><input matInput name="nn" maxlength="60" required [(ngModel)]="newChild.displayName" data-testid="child-name" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ r('child.sex') }}</mat-label>
+          <mat-select name="ns" [(ngModel)]="newChild.sex">@for (c of C.sex; track c) { <mat-option [value]="c">{{ r('sex.' + c) }}</mat-option> }</mat-select></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ r('child.dob') }}</mat-label><input matInput type="date" name="nd" required [max]="today" [(ngModel)]="newChild.dateOfBirth" data-testid="child-dob" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ r('child.region') }}</mat-label>
+          <mat-select name="nr" [(ngModel)]="newChild.region">@for (c of C.region; track c) { <mat-option [value]="c">{{ r('region.' + c) }}</mat-option> }</mat-select></mat-form-field>
+      </div>
+      <div class="acts">
+        <button mat-flat-button type="submit" [disabled]="busy() || !newChild.displayName.trim() || !newChild.dateOfBirth" data-testid="save-child"><i class="ph ph-floppy-disk" aria-hidden="true"></i>{{ r('save') }}</button>
+        <button mat-button type="button" (click)="adding.set(false)">{{ r('cancel') }}</button>
+      </div>
+    </form>
+  }
+}
+
+<p class="msg" [class.bad]="msg()?.bad" role="status" aria-live="polite">{{ msg()?.text }}</p>
+@if (loadFailed()) { <p class="msg bad" role="alert">{{ r('loading.failed') }}</p> }
+
+@if (child(); as c) {
+  <form class="panel" (ngSubmit)="saveRecord()">
+    <h2>{{ c.displayName }} · {{ r('sex.' + c.sex) }} · {{ r('child.age', { months: age(c) }) }}</h2>
+    <fieldset class="row" [disabled]="ro()">
+      <mat-form-field appearance="outline"><mat-label>{{ r('child.name') }}</mat-label><input matInput name="hn" maxlength="60" [(ngModel)]="head.displayName" /></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ r('child.sex') }}</mat-label>
+        <mat-select name="hs" [(ngModel)]="head.sex" [disabled]="ro()">@for (s of C.sex; track s) { <mat-option [value]="s">{{ r('sex.' + s) }}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ r('child.dob') }}</mat-label><input matInput type="date" name="hd" [max]="today" [(ngModel)]="head.dateOfBirth" /></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ r('child.region') }}</mat-label>
+        <mat-select name="hr" [(ngModel)]="head.region" [disabled]="ro()">@for (s of C.region; track s) { <mat-option [value]="s">{{ r('region.' + s) }}</mat-option> }</mat-select></mat-form-field>
+    </fieldset>
+
+    <h3>{{ r('child.birth') }}</h3>
+    <fieldset class="row" [disabled]="ro()">
+      <mat-form-field appearance="outline"><mat-label>{{ r('child.time') }}</mat-label><input matInput type="time" name="bt" [(ngModel)]="birth.time" /></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ r('child.placeType') }}</mat-label>
+        <mat-select name="bp" [(ngModel)]="birth.placeType" [disabled]="ro()"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+          @for (s of C.birthPlace; track s) { <mat-option [value]="s">{{ r('birthPlace.' + s) }}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ r('f.gestationWeeks') }}</mat-label><input matInput type="number" name="bg" min="20" max="45" [(ngModel)]="birth.gestationWeeks" /></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ r('child.birthType') }}</mat-label>
+        <mat-select name="bty" [(ngModel)]="birth.birthType" [disabled]="ro()"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+          @for (s of C.birthType; track s) { <mat-option [value]="s">{{ r('birthType.' + s) }}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ r('child.plurality') }}</mat-label>
+        <mat-select name="bpl" [(ngModel)]="birth.plurality" [disabled]="ro()"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+          @for (s of C.plurality; track s) { <mat-option [value]="s">{{ r('plurality.' + s) }}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Apgar 1</mat-label><input matInput type="number" name="a1" min="0" max="10" [(ngModel)]="birth.apgar1" /></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Apgar 5</mat-label><input matInput type="number" name="a5" min="0" max="10" [(ngModel)]="birth.apgar5" /></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>Apgar 10</mat-label><input matInput type="number" name="a10" min="0" max="10" [(ngModel)]="birth.apgar10" /></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ r('f.birthWeightKg') }}</mat-label><input matInput type="number" step="0.01" name="bw" [(ngModel)]="birth.birthWeightKg" /></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ r('child.length') }}</mat-label><input matInput type="number" step="0.1" name="bl" [(ngModel)]="birth.lengthCm" /></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ r('child.head') }}</mat-label><input matInput type="number" step="0.1" name="bh" [(ngModel)]="birth.headCm" /></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ r('child.motherBlood') }}</mat-label>
+        <mat-select name="mbg" [(ngModel)]="birth.motherBloodGroup" [disabled]="ro()"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+          @for (s of C.bloodGroup; track s) { <mat-option [value]="s">{{ s }}</mat-option> }</mat-select></mat-form-field>
+      <mat-form-field appearance="outline"><mat-label>{{ r('f.rhesus') }}</mat-label>
+        <mat-select name="mrh" [(ngModel)]="birth.motherRhesus" [disabled]="ro()"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+          @for (s of C.rhesus; track s) { <mat-option [value]="s">{{ r('rhesus.' + s) }}</mat-option> }</mat-select></mat-form-field>
+      <mat-checkbox name="vk" [disabled]="ro()" [(ngModel)]="birth.vitaminK">{{ r('child.vitaminK') }}</mat-checkbox>
+      <div class="wide"><p class="muted">{{ r('child.birthComplications') }}</p>
+        <div class="checks">@for (s of C.birthComplication; track s) {
+          <label><input type="checkbox" [disabled]="ro()" [checked]="birth.complications!.includes(s)" (change)="toggle(birth.complications!, s, $any($event.target).checked)" />{{ r('birthComplication.' + s) }}</label> }</div></div>
+    </fieldset>
+
+    <h3>{{ r('child.screening') }}</h3>
+    <fieldset [disabled]="ro()">
+      <div class="row">
+        <mat-form-field appearance="outline"><mat-label>{{ r('child.g6pd') }}</mat-label>
+          <mat-select name="g6" [(ngModel)]="screening.g6pd" [disabled]="ro()"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+            @for (s of C.g6pd; track s) { <mat-option [value]="s">{{ r('g6pd.' + s) }}</mat-option> }</mat-select></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ r('child.tsh') }}</mat-label><input matInput type="number" step="0.01" name="tsh" [(ngModel)]="screening.tsh" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ r('child.t4') }}</mat-label><input matInput type="number" step="0.01" name="t4" [(ngModel)]="screening.t4" /></mat-form-field>
+      </div>
+      <p class="muted">{{ r('child.hearing') }}</p>
+      <ul class="list">
+        @for (h of screening.hearing; track $index; let n = $index) {
+          <li class="item row">
+            <mat-form-field appearance="outline"><mat-label>{{ r('f.date') }}</mat-label><input matInput type="date" [name]="'hd' + n" [(ngModel)]="h.date" /></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>{{ r('f.test') }}</mat-label>
+              <mat-select [name]="'ht' + n" [(ngModel)]="h.test" [disabled]="ro()">@for (s of C.hearingTest; track s) { <mat-option [value]="s">{{ r('hearingTest.' + s) }}</mat-option> }</mat-select></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>{{ r('child.left') }}</mat-label>
+              <mat-select [name]="'hl' + n" [(ngModel)]="h.left" [disabled]="ro()">@for (s of C.hearingResult; track s) { <mat-option [value]="s">{{ r('hearingResult.' + s) }}</mat-option> }</mat-select></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>{{ r('child.right') }}</mat-label>
+              <mat-select [name]="'hr' + n" [(ngModel)]="h.right" [disabled]="ro()">@for (s of C.hearingResult; track s) { <mat-option [value]="s">{{ r('hearingResult.' + s) }}</mat-option> }</mat-select></mat-form-field>
+            @if (!ro()) { <div class="acts"><button mat-button type="button" (click)="screening.hearing.splice(n, 1)"><i class="ph ph-trash" aria-hidden="true"></i>{{ r('remove') }}</button></div> }
+          </li>
+        }
+      </ul>
+      @if (!ro() && screening.hearing.length < 20) { <button mat-stroked-button type="button" (click)="screening.hearing.push({})"><i class="ph ph-plus" aria-hidden="true"></i>{{ r('add') }}</button> }
+    </fieldset>
+    @if (!ro()) {
+      <div class="acts"><button mat-flat-button type="submit" [disabled]="busy()" data-testid="save-child-record"><i class="ph ph-floppy-disk" aria-hidden="true"></i>{{ r('save') }}</button></div>
+    }
+  </form>
+
+  <div class="panel">
+    <h2>{{ r('child.growth') }}</h2>
+    <p class="muted">{{ r('child.curvesLater') }}</p>
+    <div class="scroll">
+      <table data-testid="growth-table">
+        <thead><tr><th>{{ r('f.date') }}</th><th>{{ r('child.weight') }}</th><th>{{ r('child.length') }}</th><th>{{ r('child.head') }}</th><th>{{ r('child.bmi') }}</th>
+          <th>{{ r('child.weightStatus') }}</th><th>{{ r('child.lengthStatus') }}</th><th>{{ r('child.bmiStatus') }}</th></tr></thead>
+        <tbody>
+          @for (m of c.measurements; track m.id) {
+            <tr><td>{{ m.measuredOn }}</td><td>{{ m.weightKg ?? '' }}</td><td>{{ m.lengthCm ?? '' }}@if (m.standing) { * }</td><td>{{ m.headCm ?? '' }}</td><td>{{ bmiOf(m) ?? '' }}</td>
+              <td>{{ m.weightStatus ? r('weightStatus.' + m.weightStatus) : '' }}</td><td>{{ m.lengthStatus ? r('lengthStatus.' + m.lengthStatus) : '' }}</td>
+              <td>{{ m.bmiStatus ? r('bmiStatus.' + m.bmiStatus) : '' }}</td></tr>
+          } @empty { <tr><td colspan="8" class="muted">{{ r('none') }}</td></tr> }
+        </tbody>
+      </table>
+    </div>
+    @if (!ro()) {
+      <form class="row" (ngSubmit)="addMeasurement()">
+        <mat-form-field appearance="outline"><mat-label>{{ r('f.date') }}</mat-label><input matInput type="date" name="md" [max]="today" [(ngModel)]="meas.measuredOn" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ r('child.weight') }}</mat-label><input matInput type="number" step="0.01" name="mw" [(ngModel)]="meas.weightKg" data-testid="meas-weight" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ r('child.length') }}</mat-label><input matInput type="number" step="0.1" name="ml" [(ngModel)]="meas.lengthCm" /></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ r('child.head') }}</mat-label><input matInput type="number" step="0.1" name="mh" [(ngModel)]="meas.headCm" /></mat-form-field>
+        <mat-checkbox name="mst" [(ngModel)]="meas.standing">{{ r('child.standing') }}</mat-checkbox>
+        <mat-form-field appearance="outline"><mat-label>{{ r('child.weightStatus') }}</mat-label>
+          <mat-select name="mws" [(ngModel)]="meas.weightStatus"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+            @for (s of C.weightStatus; track s) { <mat-option [value]="s">{{ r('weightStatus.' + s) }}</mat-option> }</mat-select></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ r('child.lengthStatus') }}</mat-label>
+          <mat-select name="mls" [(ngModel)]="meas.lengthStatus"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+            @for (s of C.lengthStatus; track s) { <mat-option [value]="s">{{ r('lengthStatus.' + s) }}</mat-option> }</mat-select></mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>{{ r('child.bmiStatus') }}</mat-label>
+          <mat-select name="mbs" [(ngModel)]="meas.bmiStatus"><mat-option [value]="null">{{ r('unknown') }}</mat-option>
+            @for (s of C.bmiStatus; track s) { <mat-option [value]="s">{{ r('bmiStatus.' + s) }}</mat-option> }</mat-select></mat-form-field>
+        @if (meas.standing && age(c) < 24) { <p class="muted wide">{{ r('child.standingNote') }}</p> }
+        <div class="acts wide"><button mat-flat-button type="submit" [disabled]="busy() || !meas.measuredOn" data-testid="save-measurement"><i class="ph ph-plus" aria-hidden="true"></i>{{ r('child.addMeasurement') }}</button></div>
+      </form>
+    }
+  </div>
+
+  <div class="panel">
+    <h2>{{ r('child.immunisation') }}</h2>
+    <ul class="list">
+      @for (v of schedule(c); track v.code) {
+        <li class="item">
+          <div><b>{{ r('vaccine.' + v.code) }}</b> ·
+            @if (given(c, v.code); as g) { {{ r('child.given', { date: g.givenOn }) }}@if (g.batchNo) { · {{ g.batchNo }} } }
+            @else if (due(c, v.ageMonths); as d) { {{ r('child.due', { date: d }) }} }
+            @else { {{ r('unknown') }} }
+          </div>
+          @if (!given(c, v.code) && !ro()) {
+            <form class="row" (ngSubmit)="recordDose(v.code)">
+              <mat-form-field appearance="outline"><mat-label>{{ r('f.date') }}</mat-label><input matInput type="date" [name]="'dg' + v.code" [max]="today" [(ngModel)]="doseDraft(v.code).givenOn" /></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>{{ r('f.batchNo') }}</mat-label><input matInput maxlength="60" [name]="'db' + v.code" [(ngModel)]="doseDraft(v.code).batchNo" /></mat-form-field>
+              <div class="acts"><button mat-stroked-button type="submit" [disabled]="busy()" [attr.data-testid]="'dose-' + v.code">{{ r('child.record') }}</button></div>
+            </form>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>{{ r('child.milestones') }}</h2>
+    <p class="muted">{{ r('child.milestoneStaff') }}</p>
+    <ul class="list">
+      @for (m of M; track m.code) {
+        <li class="item"><div><b>{{ r('milestone.' + m.code) }}</b> · {{ r('child.typical', { from: m.from, to: m.to }) }}
+          @if (reached(c, m.code); as x) { · {{ r('child.achieved', { date: x.achievedOn }) }} }</div></li>
+      }
+    </ul>
+  </div>
+}

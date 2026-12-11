@@ -17,6 +17,11 @@ export const routes: Routes = [
     path: 'codes', canActivate: [roleGuard], data: { roles: ['nurse', 'clinic_admin'] },
     loadComponent: () => import('./features/codes/codes').then(m => m.Codes), title: 'Codes | Digital Buku Pink',
   },
+  {
+    // R1 mother book and child record (human request 2026-12-11). Nurse only, like patient search.
+    path: 'records', canActivate: [roleGuard], data: { roles: ['nurse'] },
+    loadComponent: () => import('./features/records/records').then(m => m.Records), title: 'Records | Digital Buku Pink',
+  },
   { path: '', pathMatch: 'full', redirectTo: 'queue' },
   { path: '**', redirectTo: 'queue' },
 ];
