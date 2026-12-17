@@ -13,11 +13,12 @@ import {
 } from '../../core/records';
 import { apiCode } from './book';
 import { FORM_STYLES } from './form.css';
+import { GrowthChart } from '../../shared/growth-chart';
 
 /** Child record 0 to 6 years (the pink and blue books share one layout; sex picks the edition). */
 @Component({
   selector: 'app-children',
-  imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [FormsModule, GrowthChart, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   templateUrl: './children.html',
   styles: [FORM_STYLES + ` :host { display: grid; gap: 1rem; } .pick .on { border-color: var(--accent-ink-strong); font-weight: 700; }`],
 })

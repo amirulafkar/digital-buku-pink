@@ -6,6 +6,7 @@ import { Api } from '../../core/api';
 import { I18n } from '../../core/i18n';
 import { Connectivity } from '../../core/poll';
 import { ChildRecord, MILESTONES, ageMonths, bmi, dueDate, rt, todayMy, vaccinesFor } from '../../core/records';
+import { GrowthChart } from '../../shared/growth-chart';
 import { PageHeading } from '../../shared/page-heading';
 import { ErrorState, Skeleton } from '../../shared/states';
 import { RECORD_STYLES } from './book';
@@ -13,7 +14,7 @@ import { RECORD_STYLES } from './book';
 /** One child's record. The clinic writes growth and doses; the parent records the date each milestone was reached. */
 @Component({
   selector: 'app-child',
-  imports: [FormsModule, PageHeading, RouterLink, Skeleton, ErrorState],
+  imports: [FormsModule, GrowthChart, PageHeading, RouterLink, Skeleton, ErrorState],
   template: `
     <section class="page" aria-labelledby="h">
       <a routerLink="/book" class="muted"><i class="ph ph-arrow-left" aria-hidden="true"></i> {{ r('title') }}</a>
@@ -41,7 +42,7 @@ import { RECORD_STYLES } from './book';
               <tr><td>{{ i.date(m.measuredOn) }}</td><td>{{ m.weightKg ?? '' }}</td><td>{{ m.lengthCm ?? '' }}</td><td>{{ m.headCm ?? '' }}</td><td>{{ bmiOf(m.weightKg, m.lengthCm) ?? '' }}</td></tr>
             } @empty { <tr><td colspan="5" class="muted">{{ r('none') }}</td></tr> }</tbody>
           </table></div>
-          <p class="muted">{{ r('child.curvesLater') }}</p>
+          <app-growth-chart [lang]="i.lang()" [sex]="c()!.sex" [dob]="c()!.dateOfBirth" [measurements]="c()!.measurements" />
         </div>
 
         <div class="card grid"><h2>{{ r('child.immunisation') }}</h2>

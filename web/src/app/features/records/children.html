@@ -107,7 +107,7 @@
 
   <div class="panel">
     <h2>{{ r('child.growth') }}</h2>
-    <p class="muted">{{ r('child.curvesLater') }}</p>
+    <app-growth-chart [lang]="i.lang()" [sex]="c.sex" [dob]="c.dateOfBirth" [measurements]="c.measurements" />
     <div class="scroll">
       <table data-testid="growth-table">
         <thead><tr><th>{{ r('f.date') }}</th><th>{{ r('child.weight') }}</th><th>{{ r('child.length') }}</th><th>{{ r('child.head') }}</th><th>{{ r('child.bmi') }}</th>

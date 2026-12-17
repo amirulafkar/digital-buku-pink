@@ -249,3 +249,11 @@ a { color: var(--accent-ink-strong); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
+
+/* Print: only the book sheet (app-print-sheet moves itself to the end of <body>). */
+@media print {
+  @page { margin: 14mm 12mm; }
+  html, body { background: #fff !important; color: #000 !important; height: auto !important; overflow: visible !important; }
+  body > *:not(app-print-sheet) { display: none !important; }
+  body > app-print-sheet { display: block !important; }
+}

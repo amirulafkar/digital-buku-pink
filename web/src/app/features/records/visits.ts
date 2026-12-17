@@ -17,7 +17,7 @@ import { FORM_STYLES } from './form.css';
   imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   template: `
     <div class="panel">
-      <div class="scroll">
+      <div class="scroll vtable">
         <table data-testid="visits-table">
           <thead><tr>
             <th>{{ r('visit.date') }}</th><th>{{ r('visit.place') }}</th><th>{{ r('visit.weeks') }}</th><th>{{ r('visit.weight') }}</th>
@@ -39,6 +39,25 @@ import { FORM_STYLES } from './form.css';
           </tbody>
         </table>
       </div>
+      <ul class="vcards" data-testid="visits-cards">
+        @for (v of pregnancy().visits; track v.id) {
+          <li class="vcard">
+            <div class="vhead"><b>{{ v.visitDate }}</b><span class="muted">{{ r('place.' + v.place) }}@if (v.gestationWeeks != null) { · {{ r('visit.weeks') }} {{ v.gestationWeeks }} }</span></div>
+            <dl>
+              @if (v.weightKg != null) { <div><dt>{{ r('visit.weight') }}</dt><dd>{{ v.weightKg }}</dd></div> }
+              @if (v.bpSystolic) { <div><dt>{{ r('visit.bp') }}</dt><dd>{{ v.bpSystolic }}/{{ v.bpDiastolic }}</dd></div> }
+              @if (v.urineProtein) { <div [class.flag]="pos(v.urineProtein)"><dt>{{ r('visit.urineProtein') }}</dt><dd>{{ r('urine.' + v.urineProtein) }}</dd></div> }
+              @if (v.urineSugar) { <div [class.flag]="pos(v.urineSugar)"><dt>{{ r('visit.urineSugar') }}</dt><dd>{{ r('urine.' + v.urineSugar) }}</dd></div> }
+              @if (v.hbGdl != null) { <div><dt>{{ r('visit.hb') }}</dt><dd>{{ v.hbGdl }}</dd></div> }
+              @if (v.fundalHeightCm != null) { <div><dt>{{ r('visit.fundal') }}</dt><dd>{{ v.fundalHeightCm }}</dd></div> }
+              @if (v.presentation) { <div><dt>{{ r('visit.presentation') }}</dt><dd>{{ r('presentation.' + v.presentation) }}</dd></div> }
+              @if (v.fetalHeartRate != null) { <div><dt>{{ r('visit.fhr') }}</dt><dd>{{ v.fetalHeartRate }}</dd></div> }
+              @if (v.nextAppointment) { <div><dt>{{ r('visit.next') }}</dt><dd>{{ v.nextAppointment }}</dd></div> }
+            </dl>
+            @if (!ro()) { <button mat-stroked-button type="button" (click)="edit(v)">{{ r('visit.edit') }}</button> }
+          </li>
+        } @empty { <li class="muted">{{ r('none') }}</li> }
+      </ul>
       @if (!ro() && !draft()) {
         <div><button mat-flat-button type="button" (click)="startNew()" data-testid="add-visit"><i class="ph ph-plus" aria-hidden="true"></i>{{ r('visit.add') }}</button></div>
       }
@@ -81,7 +100,17 @@ import { FORM_STYLES } from './form.css';
         </div>
       </form>
     }`,
-  styles: [FORM_STYLES],
+  styles: [FORM_STYLES + `
+    .vcards { display: none; list-style: none; margin: 0; padding: 0; gap: .75rem; }
+    .vcard { display: grid; gap: .5rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: 12px; }
+    .vhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; }
+    .vcard dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .5rem .75rem; margin: 0; }
+    .vcard dt { font-size: .8rem; color: var(--muted); }
+    .vcard dd { margin: 0; font-weight: 600; }
+    .vcard .flag { border-radius: 8px; padding: .15rem .4rem; }
+    .vcard button { justify-self: start; min-height: 44px; }
+    @media (max-width: 720px) { .vtable { display: none; } .vcards { display: grid; } }
+  `],
 })
 export class VisitsPanel {
   i = inject(I18n);

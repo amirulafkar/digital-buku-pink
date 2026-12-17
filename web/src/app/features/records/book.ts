@@ -4,11 +4,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Api } from '../../core/api';
 import { I18n } from '../../core/i18n';
-import { Book, Pregnancy, rt } from '../../core/records';
+import { Book, ChildRecord, Pregnancy, rt, todayMy } from '../../core/records';
 import { ErrorState, Skeleton } from '../../shared/states';
 import { ChildrenPanel } from './children';
 import { ColourPanel } from './colour';
 import { MotherForm } from './mother';
+import { PrintSheet } from './print-sheet';
 import { VisitsPanel } from './visits';
 
 /** Error code the API sent ({ code, message }), or null. */
@@ -19,7 +20,7 @@ export function apiCode(e: unknown): string | null {
 /** One mother's book: the open pregnancy (or the latest closed one), its visits and colour code, and her children. */
 @Component({
   selector: 'app-book',
-  imports: [MatButtonModule, MatTabsModule, Skeleton, ErrorState, MotherForm, VisitsPanel, ColourPanel, ChildrenPanel],
+  imports: [MatButtonModule, MatTabsModule, Skeleton, ErrorState, MotherForm, VisitsPanel, ColourPanel, ChildrenPanel, PrintSheet],
   template: `
     @switch (state()) {
       @case ('loading') { <app-skeleton [count]="3" /> }
@@ -27,9 +28,14 @@ export function apiCode(e: unknown): string | null {
       @default {
         @if (book(); as b) {
           <header class="who">
-            <h2 data-testid="book-name">{{ b.displayName }}</h2>
-            <p class="muted">{{ r('synthetic') }}</p>
+            <div>
+              <h2 data-testid="book-name">{{ b.displayName }}</h2>
+              <p class="muted">{{ r('synthetic') }}</p>
+            </div>
+            <button mat-stroked-button type="button" [disabled]="printing()" (click)="print()" data-testid="print-book">
+              <i class="ph ph-printer" aria-hidden="true"></i>{{ r('print.button') }}</button>
           </header>
+          <app-print-sheet [lang]="i.lang()" [book]="b" [pregnancy]="current()" [kids]="kids()" [today]="today" />
           <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms" [(selectedIndex)]="tab">
             <mat-tab [label]="r('tab.mother')">
               <div class="tab">
@@ -71,7 +77,8 @@ export function apiCode(e: unknown): string | null {
       }
     }`,
   styles: [`
-    .who { margin-bottom: .5rem; }
+    .who { margin-bottom: .5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .75rem; }
+    .who button { min-height: 44px; }
     .who h2 { margin: 0; font-family: var(--font-head); font-size: 1.5rem; }
     .muted { color: var(--muted); margin: 0; }
     .tab { padding: 1rem 0; display: grid; gap: 1rem; }
@@ -94,6 +101,9 @@ export class BookView {
   busy = signal(false);
   msg = signal<string | null>(null);
   chosen = signal<string | null>(null);
+  kids = signal<ChildRecord[]>([]);
+  printing = signal(false);
+  readonly today = todayMy();
   tab = 0;
 
   open = computed(() => this.book()?.pregnancies.find(p => p.status === 'open') ?? null);
@@ -105,12 +115,24 @@ export class BookView {
 
   r = (k: string, p?: Record<string, string | number>) => rt(this.i.lang(), k, p);
 
-  constructor() { effect(() => { this.patientId(); untracked(() => { this.chosen.set(null); void this.load(); }); }); }
+  constructor() { effect(() => { this.patientId(); untracked(() => { this.chosen.set(null); this.kids.set([]); void this.load(); }); }); }
 
   async load(): Promise<void> {
     if (!this.book()) this.state.set('loading');
     try { this.book.set(await this.api.book(this.patientId())); this.state.set('done'); }
     catch { this.state.set('error'); }
+  }
+
+  /** Loads every child's full record for the sheet, then opens the browser's print dialog. */
+  async print(): Promise<void> {
+    const b = this.book();
+    if (!b) return;
+    this.printing.set(true);
+    try {
+      const got = await Promise.allSettled(b.children.map(c => this.api.child(c.id)));
+      this.kids.set(got.flatMap(g => (g.status === 'fulfilled' ? [g.value] : [])));
+    } finally { this.printing.set(false); }
+    requestAnimationFrame(() => setTimeout(() => window.print(), 0));
   }
 
   async start(): Promise<void> {
