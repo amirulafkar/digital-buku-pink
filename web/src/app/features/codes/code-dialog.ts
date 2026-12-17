@@ -24,7 +24,7 @@ import { I18n } from '../../core/i18n';
     mat-dialog-content { display: grid; gap: .25rem; min-width: min(24rem, 80vw); }
     .who { margin: 0; color: var(--muted); }
     .code { margin: .5rem 0; padding: 1rem; text-align: center; font-family: var(--font-head); font-size: 2rem; font-weight: 600; letter-spacing: .12em;
-      background: var(--bg); border-radius: var(--r-3); border: 1px solid var(--edge); box-shadow: var(--neu-inset); user-select: all; }
+      background: var(--surface-2); border-radius: var(--r-3); border: 1px solid var(--edge); box-shadow: var(--neu-inset); user-select: all; }
     .valid { margin: 0; font-weight: 600; }
     button i { margin-right: .35rem; }
   `],

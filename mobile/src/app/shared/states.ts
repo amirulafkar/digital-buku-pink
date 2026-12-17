@@ -9,7 +9,7 @@ import { Connectivity } from '../core/poll';
     .sk { display: grid; gap: .75rem; }
     .cap { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-weight: 600; }
     .spin { animation: spin 1s linear infinite; }
-    .bar { height: 3.5rem; border-radius: var(--r-3); background: var(--bg); box-shadow: var(--neu-inset); }
+    .bar { height: 3.5rem; border-radius: var(--r-3); background: var(--surface-2); box-shadow: var(--neu-inset); }
     @keyframes spin { to { transform: rotate(360deg); } }
   `],
 })

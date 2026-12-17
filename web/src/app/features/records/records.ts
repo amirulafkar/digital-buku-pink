@@ -26,7 +26,7 @@ import { BookView } from './book';
     .lead { margin: 0 0 1rem; color: var(--muted); }
     .back { margin-bottom: 1rem; min-height: 44px; }
     .back i { margin-right: .35rem; }
-    .panel { padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--bg); box-shadow: var(--neu-raised); }
+    .panel { padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); box-shadow: var(--neu-raised); }
   `],
 })
 export class Records {

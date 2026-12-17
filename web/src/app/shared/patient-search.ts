@@ -66,7 +66,7 @@ export interface SearchPick { action: SearchAction; hit: PatientHit }
     .q { width: 100%; }
     .hits { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
     li { display: flex; justify-content: space-between; gap: 1rem; align-items: center; flex-wrap: wrap; padding: .9rem 1.1rem;
-      border: 1px solid var(--line); border-radius: var(--r-3); background: var(--bg); box-shadow: var(--neu-raised-sm); animation: rise var(--dur) var(--ease); }
+      border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); box-shadow: var(--neu-raised-sm); animation: rise var(--dur) var(--ease); }
     .who { display: grid; gap: .15rem; }
     .nm { font-weight: 600; }
     .appt, .idle { color: var(--muted); margin: 0; }

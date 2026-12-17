@@ -14,7 +14,7 @@ import { Connectivity } from '../core/poll';
     .cap { margin: 0; display: flex; align-items: center; gap: .5rem; color: var(--muted); font-weight: 600; }
     .spin { animation: spin 1s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .bar { height: 3.5rem; border-radius: var(--r-3); background: var(--bg); box-shadow: var(--neu-inset); animation: pulse 1.4s var(--ease) infinite; }
+    .bar { height: 3.5rem; border-radius: var(--r-3); background: var(--surface-2); box-shadow: var(--neu-inset); animation: pulse 1.4s var(--ease) infinite; }
     @keyframes pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
   `],
 })

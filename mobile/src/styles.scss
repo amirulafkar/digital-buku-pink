@@ -3,7 +3,7 @@
 @use '@phosphor-icons/web/regular/style.css';
 @use '@ionic/angular/css/core.css';
 
-// ---- Design tokens: "Blush paper", neumorphic (soft UI), shared with the staff web app. ----
+// ---- Design tokens: "Clean and bright", shared with the staff web app. ----
 :root {
   --font-ui: 'Geist Variable', system-ui, sans-serif;
   --font-head: 'Outfit Variable', 'Geist Variable', system-ui, sans-serif;
@@ -11,30 +11,37 @@
   --dur: 140ms; --dur-long: 280ms; --ease: cubic-bezier(.2, .7, .2, 1);
 
   color-scheme: light;
-  --bg: #fdf3f6;
-  --surface-2: #f9e6ee;
-  --line: #f3d6e0;
-  --edge: #9c7b8e;          // 3:1 border for controls
-  --text: #2a1230;
-  --muted: #6b4a5c;
-  --accent: #a02e6d;
+  --bg: #f7f5f9;            // canvas (cool off-white)
+  --surface: #ffffff;       // cards, bars, controls
+  --surface-2: #f2eef5;     // wells, hover, disabled
+  --line: #e8e3ec;          // hairline, decoration only
+  --edge: #8b8291;          // 3:1 border for interactive controls (non-text contrast)
+  --text: #1d1424;
+  --muted: #5f5668;
+  --accent: #c2185b;
   --on-accent: #ffffff;
-  --accent-soft: #fde0ec;
-  --accent-ink: #7a1f52;
-  --lav-soft: #e6e0f5;
-  --lav-ink: #3a2a6b;
-  --danger: #b3261d;
-  --danger-soft: #fbdcd8;
-  --danger-ink: #7d1a13;
-  --warn-soft: #f6e7c8;
-  --warn-ink: #5a3d00;
+  --accent-soft: #fde7ef;
+  --accent-ink: #9d1550;
+  --accent-ink-strong: #c2185b;
+  --lav-soft: #ece8fb;
+  --lav-ink: #3b2d7a;
+  --danger: #c62828;
+  --danger-soft: #fdeaea;
+  --danger-ink: #8e1b1b;
+  --warn-soft: #fdf1d8;
+  --warn-ink: #6b4500;
+  --card-edge: var(--line);
+  --accent-grad: linear-gradient(135deg, #e0457b 0%, #c2185b 55%, #8e24aa 100%);
 
-  --neu-hi: rgba(255, 255, 255, .9);
-  --neu-lo: rgba(160, 46, 109, .16);
-  --neu-raised: -6px -6px 12px var(--neu-hi), 6px 6px 14px var(--neu-lo);
-  --neu-raised-sm: -3px -3px 7px var(--neu-hi), 3px 3px 8px var(--neu-lo);
-  --neu-inset: inset 3px 3px 7px var(--neu-lo), inset -3px -3px 7px var(--neu-hi);
-  --neu-pressed: inset 2px 2px 5px rgba(160, 46, 109, .24), inset -2px -2px 5px rgba(255, 255, 255, .8);
+  // Elevation (the old soft-UI names are kept so components need no rename).
+  // Raised = cards and menus, raised-sm = buttons and chips, inset = none (fields are flat white with an edge), pressed = while held.
+  --neu-hi: transparent;
+  --neu-lo: rgba(29, 20, 36, .08);
+  --neu-raised: 0 1px 2px rgba(29, 20, 36, .05), 0 10px 28px -10px rgba(29, 20, 36, .14);
+  --neu-raised-sm: 0 1px 2px rgba(29, 20, 36, .08);
+  --neu-inset: none;
+  --neu-pressed: inset 0 1px 2px rgba(29, 20, 36, .12);
+  --hover: rgba(29, 20, 36, .04);
 
   --ion-background-color: var(--bg);
   --ion-text-color: var(--text);
@@ -43,31 +50,40 @@
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #2a1a24;
-  --surface-2: #34212d;
-  --line: #4a3140;
-  --edge: #a98799;
-  --text: #f7e9f0;
-  --muted: #d0b3c2;
+  --bg: #121016;
+  --surface: #1b1820;
+  --surface-2: #25212b;
+  --line: #34303b;
+  --edge: #8c8494;
+  --text: #f3eff6;
+  --muted: #b9b1c1;
   --accent: #f48fb1;
-  --on-accent: #2a1230;
-  --accent-soft: #4d2a3d;
+  --on-accent: #2a0f1c;
+  --accent-soft: #3e1f2e;
   --accent-ink: #fdd3e3;
-  --lav-soft: #3b3358;
+  --accent-ink-strong: #f48fb1;
+  --lav-soft: #2c2645;
   --lav-ink: #ddd5f7;
-  --danger: #f0a39b;
-  --danger-soft: #4a2321;
+  --danger: #f08a80;
+  --danger-soft: #3d1d1c;
   --danger-ink: #f9c9c4;
-  --warn-soft: #43361a;
+  --warn-soft: #3a2f17;
   --warn-ink: #f2dca4;
-  --neu-hi: rgba(120, 72, 102, .38);
-  --neu-lo: rgba(12, 4, 9, .6);
-  --neu-pressed: inset 2px 2px 5px rgba(12, 4, 9, .65), inset -2px -2px 5px rgba(120, 72, 102, .32);
+  --card-edge: var(--line);
+  --accent-grad: linear-gradient(135deg, #f8a5c2 0%, #f48fb1 55%, #ce93d8 100%);
+
+  --neu-hi: transparent;
+  --neu-lo: rgba(0, 0, 0, .45);
+  --neu-raised: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px -10px rgba(0, 0, 0, .6);
+  --neu-raised-sm: 0 1px 2px rgba(0, 0, 0, .45);
+  --neu-inset: none;
+  --neu-pressed: inset 0 1px 2px rgba(0, 0, 0, .5);
+  --hover: rgba(255, 255, 255, .05);
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-ui); font-size: 100%; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { font-family: var(--font-head); font-weight: 600; margin: 0; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 650; letter-spacing: -0.015em; margin: 0; }
 p { margin: 0; }
 a { color: var(--accent-ink); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -77,23 +93,23 @@ h1[tabindex='-1']:focus:not(:focus-visible) { outline: none; }
 // Strong visible focus on everything.
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--r-1); }
 
-// Shared controls. 44px minimum targets, a 1px 3:1 border plus shadow (never shadow alone).
+// Shared controls. 44px minimum targets, a 1px 3:1 border plus a light shadow.
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; min-width: 44px; padding: 0 1.1rem; font: inherit; font-weight: 700; cursor: pointer;
-  color: var(--accent-ink); background: var(--bg); border: 1px solid var(--edge); border-radius: var(--r-2); box-shadow: var(--neu-raised-sm); text-decoration: none; max-width: 100%;
+  color: var(--accent-ink); background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-2); box-shadow: var(--neu-raised-sm); text-decoration: none; max-width: 100%;
   transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease); }
 .btn:active:not(:disabled) { box-shadow: var(--neu-pressed); transform: translateY(1px); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 1px 2px rgba(29, 20, 36, .1), 0 4px 12px -4px color-mix(in srgb, var(--accent) 55%, transparent); }
 .btn.block { width: 100%; }
 .btn:disabled, .btn[aria-disabled='true'] { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); box-shadow: none; cursor: not-allowed; }
 .btn i { font-size: 1.3rem; }
 
-.card { padding: 1.1rem; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--bg); box-shadow: var(--neu-raised); min-width: 0; }
+.card { padding: 1.1rem; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); box-shadow: var(--neu-raised); min-width: 0; }
 .field { display: grid; gap: .35rem; }
 .field label { font-weight: 600; }
-.field input { min-height: 48px; width: 100%; padding: 0 .9rem; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--edge); border-radius: var(--r-2); box-shadow: var(--neu-inset); }
+.field input { min-height: 48px; width: 100%; padding: 0 .9rem; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-2); box-shadow: var(--neu-inset); }
 .field input::placeholder { color: var(--muted); opacity: 1; }
 .field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.msg { display: flex; gap: .5rem; align-items: flex-start; padding: .75rem .9rem; border-radius: var(--r-2); border: 1px solid var(--line); background: var(--bg); box-shadow: var(--neu-inset); }
+.msg { display: flex; gap: .5rem; align-items: flex-start; padding: .75rem .9rem; border-radius: var(--r-2); border: 1px solid var(--line); background: var(--surface-2); box-shadow: var(--neu-inset); }
 .msg.bad { background: var(--danger-soft); color: var(--danger-ink); border-color: var(--danger); box-shadow: none; font-weight: 600; }
 .msg i { font-size: 1.25rem; margin-top: .1rem; }
 .page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; min-width: 0; }

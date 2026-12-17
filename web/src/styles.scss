@@ -11,7 +11,7 @@ html {
   ));
 }
 
-// ---- Design tokens: "Blush paper", neumorphic (soft UI). One accent (berry); surfaces share the canvas colour. ----
+// ---- Design tokens: "Clean and bright". Off-white canvas, white cards with crisp shadows, one accent (berry pink). ----
 :root {
   --font-ui: 'Geist Variable', system-ui, sans-serif;
   --font-head: 'Outfit Variable', 'Geist Variable', system-ui, sans-serif;
@@ -21,63 +21,70 @@ html {
   --dur: 140ms; --dur-long: 280ms; --ease: cubic-bezier(.2, .7, .2, 1);
 
   color-scheme: light;
-  --bg: #fdf3f6;
-  --surface: #fdf3f6;
-  --surface-2: #f9e6ee;
-  --line: #f3d6e0;          // hairline, decoration only
-  --edge: #9c7b8e;          // 3:1 border for interactive controls (non-text contrast)
-  --text: #2a1230;
-  --muted: #6b4a5c;
-  --accent: #a02e6d;
+  --bg: #f7f5f9;            // canvas (cool off-white)
+  --surface: #ffffff;       // cards, bars, controls
+  --surface-2: #f2eef5;     // wells, hover, disabled
+  --line: #e8e3ec;          // hairline, decoration only
+  --edge: #8b8291;          // 3:1 border for interactive controls (non-text contrast)
+  --text: #1d1424;
+  --muted: #5f5668;
+  --accent: #c2185b;
   --on-accent: #ffffff;
-  --accent-soft: #fde0ec;
-  --accent-ink: #7a1f52;
-  --accent-ink-strong: #a02e6d;
-  --lav-soft: #e6e0f5;
-  --lav-ink: #3a2a6b;
-  --danger: #b3261d;
-  --danger-soft: #fbdcd8;
-  --danger-ink: #7d1a13;
-  --warn-soft: #f6e7c8;
-  --warn-ink: #5a3d00;
+  --accent-soft: #fde7ef;
+  --accent-ink: #9d1550;
+  --accent-ink-strong: #c2185b;
+  --lav-soft: #ece8fb;
+  --lav-ink: #3b2d7a;
+  --danger: #c62828;
+  --danger-soft: #fdeaea;
+  --danger-ink: #8e1b1b;
+  --warn-soft: #fdf1d8;
+  --warn-ink: #6b4500;
   --card-edge: var(--line);
+  --accent-grad: linear-gradient(135deg, #e0457b 0%, #c2185b 55%, #8e24aa 100%);
 
-  // Raised = actionable or active. Inset = fields and finished items. Pressed = while held.
-  --neu-hi: rgba(255, 255, 255, .9);
-  --neu-lo: rgba(160, 46, 109, .16);
-  --neu-raised: -6px -6px 12px var(--neu-hi), 6px 6px 14px var(--neu-lo);
-  --neu-raised-sm: -3px -3px 7px var(--neu-hi), 3px 3px 8px var(--neu-lo);
-  --neu-inset: inset 3px 3px 7px var(--neu-lo), inset -3px -3px 7px var(--neu-hi);
-  --neu-pressed: inset 2px 2px 5px rgba(160, 46, 109, .24), inset -2px -2px 5px rgba(255, 255, 255, .8);
+  // Elevation (the old soft-UI names are kept so components need no rename).
+  // Raised = cards and menus, raised-sm = buttons and chips, inset = none (fields are flat white with an edge), pressed = while held.
+  --neu-hi: transparent;
+  --neu-lo: rgba(29, 20, 36, .08);
+  --neu-raised: 0 1px 2px rgba(29, 20, 36, .05), 0 10px 28px -10px rgba(29, 20, 36, .14);
+  --neu-raised-sm: 0 1px 2px rgba(29, 20, 36, .08);
+  --neu-inset: none;
+  --neu-pressed: inset 0 1px 2px rgba(29, 20, 36, .12);
+  --hover: rgba(29, 20, 36, .04);
 }
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #2a1a24;
-  --surface: #2a1a24;
-  --surface-2: #34212d;
-  --line: #4a3140;
-  --edge: #a98799;
-  --text: #f7e9f0;
-  --muted: #d0b3c2;
+  --bg: #121016;
+  --surface: #1b1820;
+  --surface-2: #25212b;
+  --line: #34303b;
+  --edge: #8c8494;
+  --text: #f3eff6;
+  --muted: #b9b1c1;
   --accent: #f48fb1;
-  --on-accent: #2a1230;
-  --accent-soft: #4d2a3d;
+  --on-accent: #2a0f1c;
+  --accent-soft: #3e1f2e;
   --accent-ink: #fdd3e3;
   --accent-ink-strong: #f48fb1;
-  --lav-soft: #3b3358;
+  --lav-soft: #2c2645;
   --lav-ink: #ddd5f7;
-  --danger: #f0a39b;
-  --danger-soft: #4a2321;
+  --danger: #f08a80;
+  --danger-soft: #3d1d1c;
   --danger-ink: #f9c9c4;
-  --warn-soft: #43361a;
+  --warn-soft: #3a2f17;
   --warn-ink: #f2dca4;
-  --card-edge: var(--edge);   // dark: cards need a 3:1 outline
+  --card-edge: var(--line);
+  --accent-grad: linear-gradient(135deg, #f8a5c2 0%, #f48fb1 55%, #ce93d8 100%);
 
-  // Lighter plum highlight, deeper shadow.
-  --neu-hi: rgba(120, 72, 102, .38);
-  --neu-lo: rgba(12, 4, 9, .6);
-  --neu-pressed: inset 2px 2px 5px rgba(12, 4, 9, .65), inset -2px -2px 5px rgba(120, 72, 102, .32);
+  --neu-hi: transparent;
+  --neu-lo: rgba(0, 0, 0, .45);
+  --neu-raised: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px -10px rgba(0, 0, 0, .6);
+  --neu-raised-sm: 0 1px 2px rgba(0, 0, 0, .45);
+  --neu-inset: none;
+  --neu-pressed: inset 0 1px 2px rgba(0, 0, 0, .5);
+  --hover: rgba(255, 255, 255, .05);
 }
 
 // ---- Bind Material system tokens to ours (both themes follow automatically). ----
@@ -93,26 +100,26 @@ html[data-theme='dark'] {
   --mat-sys-tertiary: var(--accent);
   --mat-sys-background: var(--bg);
   --mat-sys-on-background: var(--text);
-  --mat-sys-surface: var(--bg);
+  --mat-sys-surface: var(--surface);
   --mat-sys-on-surface: var(--text);
   --mat-sys-on-surface-variant: var(--muted);
   --mat-sys-surface-variant: var(--surface-2);
-  --mat-sys-surface-container-lowest: var(--bg);
-  --mat-sys-surface-container-low: var(--bg);
-  --mat-sys-surface-container: var(--bg);
+  --mat-sys-surface-container-lowest: var(--surface);
+  --mat-sys-surface-container-low: var(--surface);
+  --mat-sys-surface-container: var(--surface);
   --mat-sys-surface-container-high: var(--surface-2);
   --mat-sys-surface-container-highest: var(--surface-2);
   --mat-sys-surface-dim: var(--bg);
-  --mat-sys-surface-bright: var(--bg);
+  --mat-sys-surface-bright: var(--surface);
   --mat-sys-surface-tint: transparent;
   --mat-sys-outline: var(--edge);
   --mat-sys-outline-variant: var(--line);
   --mat-sys-error: var(--danger);
-  --mat-sys-on-error: var(--bg);
+  --mat-sys-on-error: var(--surface);
   --mat-sys-error-container: var(--danger-soft);
   --mat-sys-on-error-container: var(--danger-ink);
   --mat-sys-inverse-surface: var(--text);
-  --mat-sys-inverse-on-surface: var(--bg);
+  --mat-sys-inverse-on-surface: var(--surface);
   --mat-sys-inverse-primary: var(--accent);
   --mat-sys-scrim: #1a0a14;
   --mat-sys-shadow: #1a0a14;
@@ -172,11 +179,11 @@ html[data-theme='dark'] {
   --mat-slide-toggle-selected-track-outline-color: var(--accent);
   --mat-slide-toggle-label-text-color: var(--text);
 
-  --mat-dialog-container-color: var(--bg);
+  --mat-dialog-container-color: var(--surface);
   --mat-dialog-container-shape: var(--r-3);
   --mat-dialog-supporting-text-color: var(--text);
   --mat-dialog-subhead-color: var(--text);
-  --mat-select-panel-background-color: var(--bg);
+  --mat-select-panel-background-color: var(--surface);
   --mat-select-enabled-trigger-text-color: var(--text);
   --mat-select-enabled-arrow-color: var(--text);
   --mat-option-label-text-color: var(--text);
@@ -194,36 +201,40 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 { font-family: var(--font-head); font-weight: 600; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 650; letter-spacing: -0.015em; }
 a { color: var(--accent-ink-strong); }
 
 // Strong, visible focus ring on every focusable element: 2px solid accent with an offset.
 :focus-visible, .mat-mdc-button-base:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .mat-focus-indicator::before { display: none; }
 
-// ---- Neumorphic controls: shape is always visible (1px border plus shadow), never shadow alone. ----
+// ---- Controls: shape is always visible (1px border), with a light shadow. ----
 .mat-mdc-outlined-button, .mat-mdc-button, .mat-mdc-unelevated-button {
-  background: var(--bg);
+  background: var(--surface);
   border: 1px solid var(--edge);
   box-shadow: var(--neu-raised-sm);
-  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+  font-weight: 600;
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease), background var(--dur) var(--ease);
+  &:not(:disabled):hover { background: var(--surface-2); }
   &:not(:disabled):active { box-shadow: var(--neu-pressed); transform: translateY(1px); }
   &:disabled, &[disabled] { box-shadow: none; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); opacity: .85; cursor: not-allowed; }
 }
-.mat-mdc-unelevated-button:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.mat-mdc-unelevated-button:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 1px 2px rgba(29, 20, 36, .1), 0 4px 12px -4px color-mix(in srgb, var(--accent) 55%, transparent); }
+.mat-mdc-unelevated-button:not(:disabled):hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
 .mat-mdc-button:not(:disabled), .mat-mdc-outlined-button:not(:disabled) { color: var(--accent-ink); }
 
-// Fields sit inside the surface (inset).
-.mat-mdc-form-field .mdc-text-field--outlined { background: var(--bg); border-radius: var(--r-2); box-shadow: var(--neu-inset); }
+// Fields: flat white with the 3:1 edge.
+.mat-mdc-form-field .mdc-text-field--outlined { background: var(--surface); border-radius: var(--r-2); box-shadow: var(--neu-inset); }
 .mat-mdc-form-field .mdc-text-field--outlined .mdc-text-field__input { color: var(--text); caret-color: var(--accent); }
 .mat-mdc-form-field .mat-mdc-floating-label { color: var(--muted); }
 .mat-mdc-form-field-subscript-wrapper { display: none; }
 
-.mat-mdc-select-panel { background: var(--bg); border: 1px solid var(--edge); border-radius: var(--r-2); box-shadow: var(--neu-raised); }
-.mat-mdc-option:hover, .mat-mdc-option.mdc-list-item--selected { background: var(--accent-soft); }
+.mat-mdc-select-panel { background: var(--surface); border: 1px solid var(--edge); border-radius: var(--r-2); box-shadow: var(--neu-raised); }
+.mat-mdc-option:hover { background: var(--surface-2); }
+.mat-mdc-option.mdc-list-item--selected { background: var(--accent-soft); }
 .mat-mdc-dialog-surface { box-shadow: var(--neu-raised) !important; border: 1px solid var(--line); }
 
-// Switch: track inset, handle raised.
+// Switch: flat track, lightly raised handle.
 .mat-mdc-slide-toggle .mdc-switch__track::before { box-shadow: var(--neu-inset); }
 .mat-mdc-slide-toggle .mdc-switch__handle::after { box-shadow: var(--neu-raised-sm); }
 
@@ -237,9 +248,9 @@ a { color: var(--accent-ink-strong); }
 .mat-mdc-slide-toggle .mdc-form-field { min-height: 44px; }
 
 // Shared card and helpers.
-.panel { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--bg); box-shadow: var(--neu-raised); min-width: 0; }
+.panel { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); box-shadow: var(--neu-raised); min-width: 0; }
 @media (max-width: 420px) { .panel { padding: .9rem; } }
-.panel > h2 { margin: 0 0 .75rem; font-size: 1.15rem; }
+.panel > h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 // Icons: one family (Phosphor regular).

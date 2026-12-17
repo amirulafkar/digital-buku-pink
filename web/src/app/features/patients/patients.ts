@@ -44,7 +44,7 @@ import { CodeDialog } from '../codes/code-dialog';
     .live a { color: var(--accent-ink-strong); margin-left: .5rem; font-weight: 700; }
     .grid { display: grid; gap: 1.25rem; align-items: start; }
     @media (min-width: 62rem) { .grid { grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr); } }
-    .panel { padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--bg); box-shadow: var(--neu-raised); }
+    .panel { padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); box-shadow: var(--neu-raised); }
     .walkin { display: grid; gap: .9rem; justify-items: start; }
     .walkin mat-form-field { width: 100%; }
     button i { margin-right: .35rem; }

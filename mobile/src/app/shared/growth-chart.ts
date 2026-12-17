@@ -74,8 +74,8 @@ const LABEL: Record<number, string> = { [-3]: '-3', [-2]: '-2', 0: '0', 2: '+2',
     .z2 { stroke: var(--warn-ink); }
     .z3 { stroke: var(--danger); stroke-dasharray: 5 4; }
     .trace { fill: none; stroke: var(--accent-ink); stroke-width: 1.8; }
-    .pt { fill: var(--accent-ink); stroke: var(--bg); stroke-width: 1.5; }
-    .pt.hollow { fill: var(--bg); stroke: var(--accent-ink); stroke-width: 2; }
+    .pt { fill: var(--accent-ink); stroke: var(--surface); stroke-width: 1.5; }
+    .pt.hollow { fill: var(--surface); stroke: var(--accent-ink); stroke-width: 2; }
     .small { font-size: .85rem; margin: 0; }
   `],
 })

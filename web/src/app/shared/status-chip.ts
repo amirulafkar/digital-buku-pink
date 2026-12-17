@@ -16,7 +16,7 @@ const ICON: Record<string, string> = {
   template: `<span class="chip" [attr.data-status]="status()"><i class="ph" [class]="icon()" aria-hidden="true"></i>{{ label() }}</span>`,
   styles: [`
     .chip { display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .7rem; border-radius: var(--r-pill);
-      font-size: .875rem; font-weight: 700; border: 1px solid var(--edge); background: var(--bg); color: var(--text);
+      font-size: .875rem; font-weight: 700; border: 1px solid var(--edge); background: var(--surface); color: var(--text);
       box-shadow: var(--neu-raised-sm); animation: fade var(--dur) var(--ease); max-width: 100%; }
     .chip i { font-size: 1.05rem; }
     [data-status=called] { background: var(--accent-soft); color: var(--accent-ink); }

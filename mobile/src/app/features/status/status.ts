@@ -63,7 +63,7 @@ const ICON: Record<string, string> = { waiting: 'ph-user-circle', called: 'ph-me
     .steps li i { font-size: 1.4rem; }
     .steps li[data-state=done] { color: var(--text); border-left-color: var(--edge); }
     .steps li[data-state=current] { color: var(--accent-ink); background: var(--accent-soft); border-left-color: var(--accent); font-weight: 700; }
-    .now { margin-left: auto; font-size: .875rem; padding: .05rem .6rem; border-radius: var(--r-pill); border: 1px solid var(--accent); background: var(--bg); color: var(--accent-ink); }
+    .now { margin-left: auto; font-size: .875rem; padding: .05rem .6rem; border-radius: var(--r-pill); border: 1px solid var(--accent); background: var(--surface); color: var(--accent-ink); }
     .small { font-size: .875rem; }
   `],
 })

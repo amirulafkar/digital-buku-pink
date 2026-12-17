@@ -6,7 +6,7 @@ import { I18n } from '../core/i18n';
   selector: 'app-moh-notice',
   template: `<p class="n" role="note"><i class="ph ph-info" aria-hidden="true"></i><span>{{ i.t('notice.full') }}</span></p>`,
   styles: [`
-    .n { display: flex; gap: .6rem; align-items: flex-start; padding: .7rem .9rem; border-radius: var(--r-3); background: var(--bg); color: var(--muted); font-size: .875rem; line-height: 1.45;
+    .n { display: flex; gap: .6rem; align-items: flex-start; padding: .7rem .9rem; border-radius: var(--r-3); background: var(--surface-2); color: var(--muted); font-size: .875rem; line-height: 1.45;
       border: 1px solid var(--line); box-shadow: var(--neu-inset); }
     :host { display: block; min-width: 0; }
     span { min-width: 0; overflow-wrap: anywhere; }

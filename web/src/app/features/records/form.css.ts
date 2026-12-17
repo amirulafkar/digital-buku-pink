@@ -1,7 +1,7 @@
 /** Shared styles for the R1 record forms (kept small and in the app's existing tokens). */
 export const FORM_STYLES = `
   fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: .5rem; }
-  .panel { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--bg); box-shadow: var(--neu-raised); display: grid; gap: .9rem; }
+  .panel { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); box-shadow: var(--neu-raised); display: grid; gap: .9rem; }
   h2 { margin: 0; font-family: var(--font-head); font-size: 1.2rem; }
   h3 { margin: .5rem 0 0; font-size: 1rem; }
   .row { display: grid; gap: .25rem .9rem; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); align-items: start; }

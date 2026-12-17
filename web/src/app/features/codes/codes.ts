@@ -73,13 +73,13 @@ import { CodeDialog } from './code-dialog';
     .muted { margin: 0; color: var(--muted); }
     .live { min-height: 1.25rem; margin: 0; color: var(--danger-ink); font-weight: 600; }
     .list-h { margin: 0 0 .75rem; }
-    .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--bg); box-shadow: var(--neu-inset); }
+    .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); box-shadow: var(--neu-inset); }
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: left; padding: .8rem 1rem; border-bottom: 1px solid var(--line); }
     thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--surface-2); box-shadow: var(--neu-inset); }
     tbody tr:last-child > * { border-bottom: 0; }
     tbody th { font-weight: 600; }
-    .st { display: inline-flex; gap: .4rem; align-items: center; font-size: .875rem; font-weight: 700; padding: .2rem .7rem; border-radius: var(--r-pill); border: 1px solid var(--edge); background: var(--bg); box-shadow: var(--neu-raised-sm); }
+    .st { display: inline-flex; gap: .4rem; align-items: center; font-size: .875rem; font-weight: 700; padding: .2rem .7rem; border-radius: var(--r-pill); border: 1px solid var(--edge); background: var(--surface); box-shadow: var(--neu-raised-sm); }
     .st[data-status=unused] { background: var(--accent-soft); color: var(--accent-ink); }
     .st[data-status=expired], .st[data-status=used] { color: var(--muted); box-shadow: var(--neu-inset); }
     td:last-child, th:last-child { white-space: nowrap; }

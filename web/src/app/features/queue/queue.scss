@@ -3,7 +3,7 @@
 // Summary strip: compact, display only (the tabs below are the filters).
 .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
 .tile { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .6rem; min-height: 56px; padding: .35rem .85rem; color: var(--text);
-  background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-3); box-shadow: var(--neu-inset); }
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-3); box-shadow: var(--neu-raised-sm); }
 .ico { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--r-2); background: var(--accent-soft); color: var(--accent-ink); font-size: 1.15rem; }
 .lav .ico { background: var(--lav-soft); color: var(--lav-ink); }
 .t { font-weight: 600; }
@@ -26,18 +26,18 @@ h1 { margin: 0; font-family: var(--font-head); font-size: 1.75rem; letter-spacin
 .muted { color: var(--muted); margin: 0; }
 
 // Filter tabs.
-.tabs { display: flex; flex-wrap: wrap; gap: .5rem; padding: .3rem; margin-bottom: .85rem; border: 1px solid var(--edge); border-radius: var(--r-3); box-shadow: var(--neu-inset); }
+.tabs { display: flex; flex-wrap: wrap; gap: .5rem; padding: .3rem; margin-bottom: .85rem; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface-2); }
 .tabs button { min-height: 44px; padding: 0 .9rem; display: inline-flex; align-items: center; gap: .45rem; font: inherit; font-weight: 600; color: var(--text); cursor: pointer;
   background: transparent; border: 1px solid transparent; border-radius: var(--r-2); }
-.tabs button:hover { border-color: var(--edge); }
+.tabs button:hover { background: var(--surface); border-color: var(--edge); }
 .tabs button[aria-pressed=true] { background: var(--accent); color: var(--on-accent); box-shadow: var(--neu-raised-sm); }
 .c { font-variant-numeric: tabular-nums; font-weight: 700; }
 
-// Rows: raised bands in check-in order; finished ones are inset. Wide panel: actions in a right-hand column.
+// Rows: white cards in check-in order; finished ones sit flat on a grey well. Wide panel: actions in a right-hand column.
 .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
 .row { display: grid; grid-template-columns: 5rem minmax(9rem, 1fr) auto minmax(8.5rem, 9.5rem) minmax(15rem, 26rem); align-items: center; gap: .5rem 1rem; padding: .75rem 1rem;
-  border-radius: var(--r-3); background: var(--bg); border: 1px solid var(--card-edge); box-shadow: var(--neu-raised-sm); animation: rise var(--dur-long) var(--ease); }
-.row.closed { box-shadow: var(--neu-inset); color: var(--muted); }
+  border-radius: var(--r-3); background: var(--surface); border: 1px solid var(--card-edge); box-shadow: var(--neu-raised-sm); animation: rise var(--dur-long) var(--ease); }
+.row.closed { background: var(--surface-2); box-shadow: none; color: var(--muted); }
 .no { font-family: var(--font-head); font-size: 1.9rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .who { display: flex; align-items: center; gap: .1rem .5rem; flex-wrap: wrap; min-width: 0; }
 .nm { font-weight: 700; overflow-wrap: anywhere; }
@@ -76,13 +76,13 @@ h1 { margin: 0; font-family: var(--font-head); font-size: 1.75rem; letter-spacin
 // Quick actions and rooms.
 .quick { display: grid; gap: .65rem; }
 .quick a { display: flex; align-items: center; gap: .65rem; min-height: 48px; padding: .5rem .9rem; border-radius: var(--r-2); text-decoration: none; color: var(--text); font-weight: 600;
-  background: var(--bg); border: 1px solid var(--edge); box-shadow: var(--neu-raised-sm); }
+  background: var(--surface); border: 1px solid var(--edge); box-shadow: var(--neu-raised-sm); }
 .quick a:active { box-shadow: var(--neu-pressed); }
 .quick i { font-size: 1.3rem; color: var(--accent-ink); }
 .rooms { list-style: none; margin: 0 0 .75rem; padding: 0; display: grid; gap: .5rem; }
 .rooms li { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .35rem 0; border-bottom: 1px solid var(--line); font-weight: 600; }
 .rs { display: inline-flex; align-items: center; gap: .35rem; font-size: .875rem; font-weight: 700; padding: .15rem .65rem; border-radius: var(--r-pill); border: 1px solid var(--edge);
-  background: var(--bg); box-shadow: var(--neu-raised-sm); }
+  background: var(--surface); box-shadow: var(--neu-raised-sm); }
 .rs.use { background: var(--lav-soft); color: var(--lav-ink); box-shadow: var(--neu-inset); }
 .note { font-size: .875rem; }
 
