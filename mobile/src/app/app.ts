@@ -4,6 +4,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Auth } from './core/auth';
 import { I18n } from './core/i18n';
 import { ThemeService } from './core/theme';
+import { isTestSession } from './core/test-login';
 import { MohNotice, SafetyNotice } from './shared/notices';
 import { OfflineBanner } from './shared/states';
 
@@ -17,5 +18,6 @@ export class App {
   i = inject(I18n);
   auth = inject(Auth);
   theme = inject(ThemeService);
+  readonly testSession = isTestSession;
   isDark = computed(() => this.theme.theme() === 'dark');
 }

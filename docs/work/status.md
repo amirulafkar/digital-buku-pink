@@ -6,6 +6,14 @@ Current slice: S5 done and committed 2026-10-14 (lead re-ran on fresh DB: API 65
 Declared weekly hours target: (fill in)
 Monthly hosting cost cap: FREE tiers only, $0 (human decision in chat 2026-10-18; do not enable any paid plan or add a card-backed upgrade)
 
+## 2026-12-18 Test sign-in on the mother app
+
+Human request (Dec 18): a test sign-in on the mother app too. Phone `test` with password `test` opens the mother app as Siti (demo) with made-up data (mobile/src/app/core/test-login.ts). It runs in the browser tab only, in memory like the real sign-in (a reload ends it), and never calls the API. The live hub is skipped in a test session. A BM/EN note on screen says nothing is saved. Check-in accepts any scanned QR and shows queue number A008; milestones the mother records stay until sign-out.
+
+- Verified: `npx ng build`, `npx ng test --watch=false` (49 tests), `npm run check:pages`.
+- Not verified: e2e in a browser.
+- Remove before any real use.
+
 ## 2026-12-18 Test sign-in on the staff website
 - Username `test` with password `test` signs in as a nurse with made-up data (web/src/app/core/test-login.ts). The check runs in the browser; no call reaches the API, live updates are skipped, and nothing is saved. A BM/EN note says so on every signed-in screen.
 - Added at the owner's request so the screens can be seen while the hosted database is not connected. Remove before any real use.

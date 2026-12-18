@@ -17,6 +17,7 @@
   <main id="main" tabindex="0" [attr.aria-label]="i.t('app.name')">
     <div class="wrap">
       @if (auth.signedIn()) { <app-safety-notice /> }
+      @if (auth.signedIn() && testSession()) { <p class="test-note" role="status"><i class="ph ph-info" aria-hidden="true"></i>{{ i.t('test.note') }}</p> }
       <router-outlet />
       <div class="notices"><app-moh-notice /></div>
     </div>

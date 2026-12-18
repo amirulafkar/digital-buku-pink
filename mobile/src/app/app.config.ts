@@ -6,6 +6,7 @@ import { provideIonicAngular } from '@ionic/angular/standalone';
 import { routes } from './app.routes';
 import { apiBaseInterceptor } from './core/api-base';
 import { authInterceptor } from './core/auth';
+import { testLoginInterceptor } from './core/test-login';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -13,6 +14,6 @@ export const appConfig: ApplicationConfig = {
     provideIonicAngular({ mode: 'md', animated: false }),
     provideRouter(routes),
     { provide: TitleStrategy, useExisting: LocalizedTitle },
-    provideHttpClient(withInterceptors([apiBaseInterceptor, authInterceptor])),
+    provideHttpClient(withInterceptors([testLoginInterceptor, apiBaseInterceptor, authInterceptor])),
   ],
 };

@@ -29,3 +29,11 @@ main:focus-visible { outline-offset: -4px; }
 .tabs a i { font-size: 1.4rem; }
 .tabs a.on { color: var(--accent-ink); background: var(--accent-soft); }
 .tabs a.on i { color: var(--accent-ink-strong); }
+
+// Test sign-in note (made-up data only). Remove with core/test-login.ts.
+.test-note {
+  display: flex; align-items: center; gap: .5rem;
+  margin: 0 0 .75rem; padding: .55rem 1rem;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: var(--accent-soft); color: var(--accent-ink); font-size: .9rem; font-weight: 500;
+}

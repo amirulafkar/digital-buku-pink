@@ -9,6 +9,7 @@ export type Lang = 'ms' | 'en';
 export const EN = {
   'app.name': 'Digital Buku Pink',
   'app.skip': 'Skip to main content',
+  'test.note': 'Test sign-in: made-up data only. Nothing you do here is saved.',
   'title.activate': 'Activate',
   'title.login': 'Log in',
   'title.home': 'Home',
@@ -137,6 +138,7 @@ export const msUnreviewed = (): Key[] => (Object.keys(EN) as Key[]).filter(k => 
 export const MS: Record<Key, string> = {
   'app.name': 'Digital Buku Pink', // a name is not translated
   'app.skip': 'Langkau ke kandungan utama',
+  'test.note': 'Log masuk ujian: data rekaan sahaja. Apa-apa yang dibuat di sini tidak disimpan.',
   'title.activate': 'Aktifkan',
   'title.login': 'Log masuk',
   'title.home': 'Utama',
