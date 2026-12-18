@@ -267,6 +267,18 @@ a { color: var(--accent-ink-strong); }
 .mat-mdc-dialog-surface { box-shadow: var(--neu-raised) !important; border: 1px solid var(--rim); backdrop-filter: var(--glass-blur); }
 .cdk-overlay-dark-backdrop { background: rgba(40, 20, 50, .28); backdrop-filter: blur(4px); }
 
+// Tabs (record book): a glass segmented control, current tab as the pink gradient pill.
+.mat-mdc-tab-header { border-bottom: 0 !important; margin-bottom: 1rem; }
+.mat-mdc-tab-list { flex-grow: 0 !important; }
+.mat-mdc-tab-labels { display: inline-flex !important; gap: .25rem; padding: .3rem; border: 1px solid var(--rim); border-radius: var(--r-pill); background: var(--surface-2); box-shadow: var(--neu-inset); }
+.mat-mdc-tab.mdc-tab { min-height: 44px; height: 44px; padding: 0 1.1rem; border-radius: var(--r-pill); flex-grow: 0 !important; transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.mat-mdc-tab.mdc-tab .mdc-tab__text-label { color: var(--text) !important; font-weight: 600; }
+.mat-mdc-tab.mdc-tab:hover { background: var(--surface); box-shadow: var(--neu-raised-sm); }
+.mat-mdc-tab.mdc-tab--active { background: var(--accent-grad); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), var(--accent-glow); }
+.mat-mdc-tab.mdc-tab--active .mdc-tab__text-label { color: var(--on-accent) !important; }
+.mat-mdc-tab .mdc-tab-indicator, .mat-mdc-tab .mat-mdc-tab-ripple { display: none; }
+.mat-mdc-tab-header-pagination { border-radius: var(--r-pill); }
+
 // Switch: flat track, lightly raised handle.
 .mat-mdc-slide-toggle .mdc-switch__track::before { box-shadow: var(--neu-inset); }
 .mat-mdc-slide-toggle .mdc-switch__handle::after { box-shadow: var(--neu-raised-sm); }
