@@ -1,3 +1,4 @@
+import { demoInterceptor } from './core/demo';
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
@@ -9,7 +10,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withInterceptors([apiBaseInterceptor, authInterceptor])),
+    provideHttpClient(withInterceptors([demoInterceptor, apiBaseInterceptor, authInterceptor])),
     // Restores the session from the refresh token before the first route guard runs.
     provideAppInitializer(() => inject(Auth).restore()),
   ],
