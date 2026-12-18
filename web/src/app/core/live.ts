@@ -3,6 +3,7 @@ import { HttpTransportType, HubConnectionBuilder, LogLevel } from '@microsoft/si
 import { apiUrl } from './api-base';
 import { Auth } from './auth';
 import { Connectivity } from './poll';
+import { isTestSession } from './test-login';
 
 /** Waits (ms) before each reconnect try after the hub closes or fails to start. After the last one we stop and the fallback poll carries on. */
 export const RETRY_DELAYS_MS = [0, 2000, 10_000, 30_000];
@@ -112,6 +113,7 @@ export class Live {
     return { on: (e, cb) => c.on(e, cb), onclose: cb => c.onclose(() => cb()), start: () => c.start(), stop: () => c.stop() };
   }, this.conn);
 
-  start(onChanged: () => void): void { this.client.start(onChanged); }
+  /** The test sign-in has no server to listen to, so it skips live updates. */
+  start(onChanged: () => void): void { if (!isTestSession()) this.client.start(onChanged); }
   stop(): void { this.client.stop(); }
 }

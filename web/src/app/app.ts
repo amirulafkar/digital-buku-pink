@@ -2,6 +2,7 @@ import { Component, Injector, OnDestroy, computed, inject, signal } from '@angul
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Auth } from './core/auth';
+import { isTestSession } from './core/test-login';
 import { Events } from './core/events';
 import { I18n } from './core/i18n';
 import { Connectivity } from './core/poll';
@@ -18,6 +19,7 @@ import { OfflineBanner } from './shared/states';
 export class App implements OnDestroy {
   i = inject(I18n);
   auth = inject(Auth);
+  readonly testSession = isTestSession;
   theme = inject(ThemeService);
   conn = inject(Connectivity);
   private injector = inject(Injector);

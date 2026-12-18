@@ -51,6 +51,9 @@
       }
     </header>
     <app-offline-banner />
+    @if (auth.signedIn() && testSession()) {
+      <p class="test-note" role="status"><i class="ph ph-info" aria-hidden="true"></i>{{ i.t('test.note') }}</p>
+    }
 
     <main id="main" tabindex="-1"><router-outlet /></main>
 
