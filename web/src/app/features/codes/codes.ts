@@ -73,7 +73,7 @@ import { CodeDialog } from './code-dialog';
     .muted { margin: 0; color: var(--muted); }
     .live { min-height: 1.25rem; margin: 0; color: var(--danger-ink); font-weight: 600; }
     .list-h { margin: 0 0 .75rem; }
-    .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); box-shadow: var(--neu-inset); }
+    .scroll { overflow-x: auto; border: 1px solid var(--card-edge); border-radius: var(--r-3); background: var(--surface); box-shadow: var(--neu-raised); backdrop-filter: var(--glass-blur); }
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: left; padding: .8rem 1rem; border-bottom: 1px solid var(--line); }
     thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--surface-2); box-shadow: var(--neu-inset); }

@@ -82,7 +82,7 @@ export function apiCode(e: unknown): string | null {
     .who h2 { margin: 0; font-family: var(--font-head); font-size: 1.5rem; }
     .muted { color: var(--muted); margin: 0; }
     .tab { padding: 1rem 0; display: grid; gap: 1rem; }
-    .panel { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); box-shadow: var(--neu-raised); display: grid; gap: .75rem; }
+    .panel { padding: 1.25rem; border: 1px solid var(--card-edge); border-radius: var(--r-3); background: var(--surface); box-shadow: var(--neu-raised); display: grid; gap: .75rem; }
     .panel p { margin: 0; }
     .acts { display: flex; gap: .5rem; flex-wrap: wrap; }
     .acts button { min-height: 44px; }
