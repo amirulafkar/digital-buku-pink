@@ -98,6 +98,6 @@ h1 { margin: 0; font-family: var(--font-head); font-size: 1.9rem; letter-spacing
 
 // Filter tabs stay on one row once the panel is wide enough (768 and up); tighter padding keeps BM labels together.
 @container (min-width: 520px) {
-  .tabs { flex-wrap: nowrap; overflow-x: auto; gap: .1rem; padding: .25rem; scrollbar-width: thin; }
-  .tabs button { padding: 0 .4rem; gap: .3rem; font-size: .9375rem; flex: 0 0 auto; white-space: nowrap; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; gap: .2rem; padding: .25rem; scrollbar-width: thin; }
+  .tabs button { padding: 0 .85rem; gap: .35rem; font-size: .9375rem; flex: 0 0 auto; white-space: nowrap; }
 }
